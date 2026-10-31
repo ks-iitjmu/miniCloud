@@ -1,0 +1,6 @@
+[Unit]
+Description=MiniCloud resource-exhaustion check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mc-resource-monitor

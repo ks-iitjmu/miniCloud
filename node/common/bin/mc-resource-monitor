@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Resource-exhaustion monitor. Run every 30 s by mc-resource-monitor.timer.
+# Logs RESOURCE_ALERT when a metric crosses its threshold and RESOURCE_OK when
+# it recovers (edge-triggered, so a long incident produces two lines, not hundreds).
+set -euo pipefail
+source /etc/minicloud/monitor.conf
+STATE_DIR=/run/minicloud-monitor
+mkdir -p "$STATE_DIR"
+
+emit() { logger -t minicloud-monitor -p "daemon.$1" -- "$2"; }
+
+# check <metric> <bad:0|1> <detail>
+check() {
+  local flag="$STATE_DIR/$1"
+  if [[ $2 == 1 && ! -e $flag ]]; then
+    touch "$flag"; emit warning "RESOURCE_ALERT metric=$1 $3"
+  elif [[ $2 == 0 && -e $flag ]]; then
+    rm -f "$flag"; emit notice "RESOURCE_OK metric=$1 $3"
+  fi
+}
+
+cpu_sample() { awk '/^cpu /{idle=$5+$6; t=0; for(i=2;i<=NF;i++) t+=$i; print t, idle}' /proc/stat; }
+read -r t1 i1 < <(cpu_sample); sleep 5; read -r t2 i2 < <(cpu_sample)
+cpu=$(( (100 * ((t2 - t1) - (i2 - i1))) / ((t2 - t1) > 0 ? (t2 - t1) : 1) ))
+
+mem_free=$(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print int(100*a/t)}' /proc/meminfo)
+disk=$(df --output=pcent / | tail -1 | tr -dc 0-9)
+read -r load1 _ </proc/loadavg
+cpus=$(nproc)
+load_bad=$(awk -v l="$load1" -v c="$cpus" -v m="$LOAD_MAX_PER_CPU" 'BEGIN{print (l/c > m) ? 1 : 0}')
+
+check cpu    $(( cpu > CPU_MAX_PCT ))          "value=${cpu}% threshold=${CPU_MAX_PCT}%"
+check memory $(( mem_free < MEM_MIN_FREE_PCT )) "free=${mem_free}% threshold=${MEM_MIN_FREE_PCT}%"
+check disk   $(( disk > DISK_MAX_PCT ))        "used=${disk}% threshold=${DISK_MAX_PCT}%"
+check load   "$load_bad"                       "load1=$load1 cpus=$cpus threshold=${LOAD_MAX_PER_CPU}/cpu"

@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Scripted scheduler demonstration. Every scenario prints the scheduler's own
+# log lines; the whole transcript is saved under /var/log/minicloud/.
+#   1. spread    — idle cluster, instances alternate between nodes
+#   2. cpu-aware — compute1 at ~70% CPU, new instances go to compute2
+#   3. filter    — compute1 saturated (100%), it is rejected outright
+#   4. pack      — strategy=pack consolidates onto the fuller node
+#   5. capacity  — an instance larger than any node gets "no valid host"
+set -uo pipefail
+
+OUT=/var/log/minicloud/demo-scheduler-$(date +%Y%m%d-%H%M%S).log
+exec > >(tee "$OUT") 2>&1
+
+banner() { printf '\n\033[1;36m==== %s ====\033[0m\n' "$*"; }
+pause()  { [[ -t 0 && ${NO_PAUSE:-0} != 1 ]] && read -rp "  [enter] to continue " _ || true; }
+stress() { ssh "$1" "pkill stress-ng; nohup stress-ng --cpu 0 --cpu-load $2 --timeout 300s >/dev/null 2>&1 &"; sleep 4; }
+unstress() { for n in compute1 compute2; do ssh "$n" "pkill stress-ng" || true; done; sleep 3; }
+
+cleanup() {
+  unstress
+  for name in $(mc list | awk 'NR>1 && $1 ~ /^demo-/ {print $1}'); do mc delete "$name" >/dev/null; done
+}
+
+banner "0. Clean slate"
+cleanup
+mc nodes
+pause
+
+banner "1. SPREAD strategy on an idle cluster: 4 x small"
+for i in 1 2 3 4; do mc launch "demo-spread$i" --flavor small; echo; done
+mc list
+pause
+
+banner "2. CPU-aware: stress compute1 to ~70% CPU, then launch 2 x small"
+stress compute1 70
+mc nodes
+for i in 1 2; do mc launch "demo-cpu$i" --flavor small; echo; done
+pause
+
+banner "3. CpuUtilFilter: saturate compute1 (100%), launch 1 x small"
+stress compute1 100
+mc launch demo-filter1 --flavor small
+unstress
+pause
+
+banner "4. PACK strategy: consolidate 2 x medium onto the fuller node"
+mc nodes --flavor medium --strategy pack
+for i in 1 2; do mc launch "demo-pack$i" --flavor medium --strategy pack; echo; done
+pause
+
+banner "5. RamFilter: xlarge (8 GB) fits on no node"
+mc launch demo-huge1 --flavor xlarge || echo "(rejected as expected)"
+pause
+
+banner "Final placement"
+mc list
+mc nodes
+
+banner "Cleanup"
+cleanup
+echo "Transcript saved to $OUT"

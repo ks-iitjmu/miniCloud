@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Print every MiniCloud security group and the inbound traffic it allows.
+set -euo pipefail
+export LIBVIRT_DEFAULT_URI=qemu:///system
+
+for f in $(virsh nwfilter-list | awk '/mc-sg-/{print $2}'); do
+  rules=$(virsh nwfilter-dumpxml "$f" |
+    grep -E "direction='in'.*action='accept'|action='accept'.*direction='in'" -A1 |
+    grep -oE "<(tcp|udp|icmp|all)( [a-z]+='[0-9]+')*" |
+    sed -E "s/<//; s/ srcportstart='67' dstportstart='68'/ (dhcp reply)/; s/ dstportstart='([0-9]+)'/:\1/" |
+    paste -sd, | sed 's/,/, /g')
+  printf '%-8s inbound allowed: %s\n' "${f#mc-sg-}" "${rules:-nothing}"
+done
+echo "(all groups: outbound allowed, replies allowed, anti-spoofing via clean-traffic)"

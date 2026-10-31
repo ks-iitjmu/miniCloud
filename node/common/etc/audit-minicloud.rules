@@ -1,0 +1,13 @@
+# MiniCloud audit rules: record every write or attribute change to
+# security-critical files. Search with: ausearch -k <key>
+-w /etc/passwd  -p wa -k mc-identity
+-w /etc/shadow  -p wa -k mc-identity
+-w /etc/group   -p wa -k mc-identity
+-w /etc/gshadow -p wa -k mc-identity
+-w /etc/sudoers    -p wa -k mc-privilege
+-w /etc/sudoers.d/ -p wa -k mc-privilege
+-w /etc/ssh/sshd_config   -p wa -k mc-ssh-config
+-w /etc/ssh/sshd_config.d/ -p wa -k mc-ssh-config
+-w /home/cloudadmin/.ssh/authorized_keys -p wa -k mc-ssh-keys
+-w /etc/nftables.conf -p wa -k mc-firewall
+-w /etc/fail2ban/ -p wa -k mc-firewall

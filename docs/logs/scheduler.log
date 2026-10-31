@@ -1,0 +1,298 @@
+2026-10-31 16:18:52 [req-9f38e5] REQUEST instance=web1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 16:18:53 [req-9f38e5] collected metrics from 2 nodes in 1.6s
+2026-10-31 16:18:53 [req-9f38e5]   compute1  cpu=  0.2%  ram_alloc=    0/5925MB  ram_free= 5425MB  vcpu=0/4  guests=0  lat=0.323ms  -> PASS  score=0.978 (cpu 0.399 + ram 0.380 + latency 0.199)
+2026-10-31 16:18:53 [req-9f38e5]   compute2  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5412MB  vcpu=0/4  guests=0  lat=0.288ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.199)
+2026-10-31 16:18:53 [req-9f38e5] DECISION web1 -> compute2 (score 0.979, margin 0.001 over compute1)
+2026-10-31 16:18:53 [req-5498ab] REQUEST instance=web1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 16:18:55 [req-5498ab] collected metrics from 2 nodes in 1.6s
+2026-10-31 16:18:55 [req-5498ab]   compute1  cpu=  0.2%  ram_alloc=    0/5925MB  ram_free= 5432MB  vcpu=0/4  guests=0  lat=0.308ms  -> PASS  score=0.978 (cpu 0.399 + ram 0.380 + latency 0.199)
+2026-10-31 16:18:55 [req-5498ab]   compute2  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5420MB  vcpu=0/4  guests=0  lat=0.318ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.199)
+2026-10-31 16:18:55 [req-5498ab] DECISION web1 -> compute2 (score 0.979, margin 0.001 over compute1)
+2026-10-31 16:19:07 [req-5498ab] LAUNCHED web1 on compute2 ip=192.168.102.17 secgroup=none in 12.0s
+2026-10-31 21:49:39 DELETED web1 from compute2
+2026-10-31 21:49:44 [req-895424] REQUEST instance=demo-spread1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:49:46 [req-895424] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:49:46 [req-895424]   compute1  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5458MB  vcpu=0/4  guests=0  lat=0.437ms  -> PASS  score=0.978 (cpu 0.400 + ram 0.380 + latency 0.198)
+2026-10-31 21:49:46 [req-895424]   compute2  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5454MB  vcpu=0/4  guests=0  lat=0.397ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.198)
+2026-10-31 21:49:46 [req-895424] DECISION demo-spread1 -> compute2 (score 0.979, margin 0.000 over compute1)
+2026-10-31 21:49:55 [req-895424] LAUNCHED demo-spread1 on compute2 ip=192.168.102.24 secgroup=none in 8.9s
+2026-10-31 21:49:55 [req-98c988] REQUEST instance=demo-spread2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:49:57 [req-98c988] collected metrics from 2 nodes in 1.8s
+2026-10-31 21:49:57 [req-98c988]   compute1  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5428MB  vcpu=0/4  guests=0  lat=0.417ms  -> PASS  score=0.978 (cpu 0.400 + ram 0.380 + latency 0.198)
+2026-10-31 21:49:57 [req-98c988]   compute2  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5221MB  vcpu=1/4  guests=1  lat=0.353ms  -> PASS  score=0.958 (cpu 0.399 + ram 0.360 + latency 0.199)
+2026-10-31 21:49:57 [req-98c988] DECISION demo-spread2 -> compute1 (score 0.979, margin 0.020 over compute2)
+2026-10-31 21:50:08 [req-98c988] LAUNCHED demo-spread2 on compute1 ip=192.168.101.56 secgroup=none in 10.9s
+2026-10-31 21:50:08 [req-1c5e4d] REQUEST instance=demo-spread3 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:50:09 [req-1c5e4d] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:50:09 [req-1c5e4d]   compute1  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5229MB  vcpu=1/4  guests=1  lat=0.423ms  -> PASS  score=0.958 (cpu 0.399 + ram 0.360 + latency 0.198)
+2026-10-31 21:50:09 [req-1c5e4d]   compute2  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5239MB  vcpu=1/4  guests=1  lat=0.564ms  -> PASS  score=0.957 (cpu 0.399 + ram 0.360 + latency 0.198)
+2026-10-31 21:50:09 [req-1c5e4d] DECISION demo-spread3 -> compute1 (score 0.958, margin 0.001 over compute2)
+2026-10-31 21:50:20 [req-1c5e4d] LAUNCHED demo-spread3 on compute1 ip=192.168.101.166 secgroup=none in 11.0s
+2026-10-31 21:50:20 [req-6a9cb0] REQUEST instance=demo-spread4 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:50:22 [req-6a9cb0] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:50:22 [req-6a9cb0]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5034MB  vcpu=2/4  guests=2  lat=0.446ms  -> PASS  score=0.939 (cpu 0.400 + ram 0.340 + latency 0.198)
+2026-10-31 21:50:22 [req-6a9cb0]   compute2  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5241MB  vcpu=1/4  guests=1  lat=0.412ms  -> PASS  score=0.958 (cpu 0.399 + ram 0.360 + latency 0.198)
+2026-10-31 21:50:22 [req-6a9cb0] DECISION demo-spread4 -> compute2 (score 0.958, margin 0.019 over compute1)
+2026-10-31 21:50:33 [req-6a9cb0] LAUNCHED demo-spread4 on compute2 ip=192.168.102.77 secgroup=none in 11.0s
+2026-10-31 21:50:40 [req-cd3c9a] REQUEST instance=demo-cpu1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:50:41 [req-cd3c9a] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:50:41 [req-cd3c9a]   compute1  cpu= 70.0%  ram_alloc=  512/5925MB  ram_free= 5036MB  vcpu=2/4  guests=2  lat=0.242ms  -> PASS  score=0.659 (cpu 0.120 + ram 0.340 + latency 0.199)
+2026-10-31 21:50:41 [req-cd3c9a]   compute2  cpu=  0.2%  ram_alloc=  512/5925MB  ram_free= 5053MB  vcpu=2/4  guests=2  lat=0.308ms  -> PASS  score=0.938 (cpu 0.399 + ram 0.340 + latency 0.199)
+2026-10-31 21:50:41 [req-cd3c9a] DECISION demo-cpu1 -> compute2 (score 0.938, margin 0.279 over compute1)
+2026-10-31 21:50:52 [req-cd3c9a] LAUNCHED demo-cpu1 on compute2 ip=192.168.102.128 secgroup=none in 11.0s
+2026-10-31 21:50:53 [req-2504e3] REQUEST instance=demo-cpu2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:50:54 [req-2504e3] collected metrics from 2 nodes in 1.9s
+2026-10-31 21:50:54 [req-2504e3]   compute1  cpu= 71.8%  ram_alloc=  512/5925MB  ram_free= 5038MB  vcpu=2/4  guests=2  lat=0.614ms  -> PASS  score=0.651 (cpu 0.113 + ram 0.340 + latency 0.198)
+2026-10-31 21:50:54 [req-2504e3]   compute2  cpu=  0.2%  ram_alloc=  768/5925MB  ram_free= 4852MB  vcpu=3/4  guests=3  lat=0.638ms  -> PASS  score=0.917 (cpu 0.399 + ram 0.321 + latency 0.197)
+2026-10-31 21:50:54 [req-2504e3] DECISION demo-cpu2 -> compute2 (score 0.917, margin 0.266 over compute1)
+2026-10-31 21:51:04 [req-2504e3] LAUNCHED demo-cpu2 on compute2 ip=192.168.102.106 secgroup=none in 9.3s
+2026-10-31 21:51:09 [req-efdb1a] REQUEST instance=demo-filter1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:51:11 [req-efdb1a] collected metrics from 2 nodes in 2.3s
+2026-10-31 21:51:11 [req-efdb1a]   compute1  cpu=100.0%  ram_alloc=  512/5925MB  ram_free= 5031MB  vcpu=2/4  guests=2  lat=0.122ms  -> REJECT CpuUtilFilter: CPU 100.0% > 90%
+2026-10-31 21:51:11 [req-efdb1a]   compute2  cpu=  0.5%  ram_alloc= 1024/5925MB  ram_free= 4642MB  vcpu=4/4  guests=4  lat=0.306ms  -> PASS  score=0.897 (cpu 0.398 + ram 0.301 + latency 0.199)
+2026-10-31 21:51:11 [req-efdb1a] DECISION demo-filter1 -> compute2 (score 0.897)
+2026-10-31 21:51:22 [req-efdb1a] LAUNCHED demo-filter1 on compute2 ip=192.168.102.127 secgroup=none in 11.0s
+2026-10-31 21:51:27 [req-159371] REQUEST instance=demo-pack1 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 21:51:29 [req-159371] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:51:29 [req-159371]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5052MB  vcpu=2/4  guests=2  lat=0.448ms  -> PASS  score=0.278 (cpu 0.000 + ram 0.079 + latency 0.198)
+2026-10-31 21:51:29 [req-159371]   compute2  cpu=  0.2%  ram_alloc= 1280/5925MB  ram_free= 4475MB  vcpu=5/4  guests=5  lat=0.27ms  -> PASS  score=0.339 (cpu 0.001 + ram 0.139 + latency 0.199)
+2026-10-31 21:51:29 [req-159371] DECISION demo-pack1 -> compute2 (score 0.339, margin 0.061 over compute1)
+2026-10-31 21:51:40 [req-159371] LAUNCHED demo-pack1 on compute2 ip=192.168.102.118 secgroup=none in 11.0s
+2026-10-31 21:51:40 [req-ecda36] REQUEST instance=demo-pack2 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 21:51:42 [req-ecda36] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:51:42 [req-ecda36]   compute1  cpu=  0.2%  ram_alloc=  512/5925MB  ram_free= 5054MB  vcpu=2/4  guests=2  lat=0.136ms  -> PASS  score=0.280 (cpu 0.001 + ram 0.079 + latency 0.199)
+2026-10-31 21:51:42 [req-ecda36]   compute2  cpu=  0.2%  ram_alloc= 1792/5925MB  ram_free= 4260MB  vcpu=7/4  guests=6  lat=0.287ms  -> PASS  score=0.378 (cpu 0.001 + ram 0.179 + latency 0.199)
+2026-10-31 21:51:42 [req-ecda36] DECISION demo-pack2 -> compute2 (score 0.378, margin 0.099 over compute1)
+2026-10-31 21:51:55 [req-ecda36] LAUNCHED demo-pack2 on compute2 ip=192.168.102.87 secgroup=none in 13.0s
+2026-10-31 21:51:55 [req-04ac4a] REQUEST instance=demo-huge1 flavor=xlarge (4 vCPU, 8192MB RAM, 10GB disk) strategy=spread
+2026-10-31 21:51:56 [req-04ac4a] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:51:56 [req-04ac4a]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5055MB  vcpu=2/4  guests=2  lat=0.234ms  -> REJECT RamFilter: needs 8192MB, 4645MB unallocated
+2026-10-31 21:51:56 [req-04ac4a]   compute2  cpu=  0.5%  ram_alloc= 2304/5925MB  ram_free= 4082MB  vcpu=9/4  guests=7  lat=0.362ms  -> REJECT RamFilter: needs 8192MB, 2853MB unallocated
+2026-10-31 21:51:56 [req-04ac4a] DECISION no valid host for demo-huge1 — request rejected
+2026-10-31 21:52:03 DELETED demo-spread1 from compute2
+2026-10-31 21:52:04 DELETED demo-spread2 from compute1
+2026-10-31 21:52:04 DELETED demo-spread3 from compute1
+2026-10-31 21:52:04 DELETED demo-spread4 from compute2
+2026-10-31 21:52:05 DELETED demo-cpu1 from compute2
+2026-10-31 21:52:05 DELETED demo-cpu2 from compute2
+2026-10-31 21:52:06 DELETED demo-filter1 from compute2
+2026-10-31 21:52:06 DELETED demo-pack1 from compute2
+2026-10-31 21:52:07 DELETED demo-pack2 from compute2
+2026-10-31 21:52:45 [req-86cb39] REQUEST instance=t1 flavor=tiny (1 vCPU, 192MB RAM, 1GB disk) strategy=spread
+2026-10-31 21:52:47 [req-86cb39] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:52:47 [req-86cb39]   compute1  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5444MB  vcpu=0/16  guests=0  lat=0.297ms  -> PASS  score=0.984 (cpu 0.400 + ram 0.385 + latency 0.199)
+2026-10-31 21:52:47 [req-86cb39]   compute2  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5413MB  vcpu=0/16  guests=0  lat=0.415ms  -> PASS  score=0.983 (cpu 0.400 + ram 0.385 + latency 0.198)
+2026-10-31 21:52:47 [req-86cb39] DECISION t1 -> compute1 (score 0.984, margin 0.000 over compute2)
+2026-10-31 21:52:58 [req-86cb39] LAUNCHED t1 on compute1 ip=192.168.101.111 secgroup=none in 11.0s
+2026-10-31 21:53:00 DELETED t1 from compute1
+2026-10-31 21:54:52 [req-a343ac] REQUEST instance=web1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:54:53 [req-a343ac] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:54:53 [req-a343ac]   compute1  cpu=  0.2%  ram_alloc=    0/5925MB  ram_free= 5417MB  vcpu=0/16  guests=0  lat=0.408ms  -> PASS  score=0.978 (cpu 0.399 + ram 0.380 + latency 0.198)
+2026-10-31 21:54:53 [req-a343ac]   compute2  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5415MB  vcpu=0/16  guests=0  lat=0.348ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.199)
+2026-10-31 21:54:53 [req-a343ac] DECISION web1 -> compute2 (score 0.979, margin 0.001 over compute1)
+2026-10-31 21:55:02 [req-a343ac] LAUNCHED web1 on compute2 ip=192.168.102.180 secgroup=none in 8.9s
+2026-10-31 21:55:20 [req-06257f] REQUEST instance=demo-spread1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:55:22 [req-06257f] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:55:22 [req-06257f]   compute1  cpu=  0.2%  ram_alloc=    0/5925MB  ram_free= 5441MB  vcpu=0/16  guests=0  lat=0.359ms  -> PASS  score=0.978 (cpu 0.399 + ram 0.380 + latency 0.199)
+2026-10-31 21:55:22 [req-06257f]   compute2  cpu=  0.0%  ram_alloc=  256/5925MB  ram_free= 5235MB  vcpu=1/16  guests=1  lat=0.321ms  -> PASS  score=0.959 (cpu 0.400 + ram 0.360 + latency 0.199)
+2026-10-31 21:55:22 [req-06257f] DECISION demo-spread1 -> compute1 (score 0.978, margin 0.019 over compute2)
+2026-10-31 21:55:31 [req-06257f] LAUNCHED demo-spread1 on compute1 ip=192.168.101.198 secgroup=none in 8.9s
+2026-10-31 21:55:31 [req-c0892f] REQUEST instance=demo-spread2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:55:33 [req-c0892f] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:55:33 [req-c0892f]   compute1  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5239MB  vcpu=1/16  guests=1  lat=0.297ms  -> PASS  score=0.958 (cpu 0.399 + ram 0.360 + latency 0.199)
+2026-10-31 21:55:33 [req-c0892f]   compute2  cpu=  0.0%  ram_alloc=  256/5925MB  ram_free= 5242MB  vcpu=1/16  guests=1  lat=0.38ms  -> PASS  score=0.959 (cpu 0.400 + ram 0.360 + latency 0.198)
+2026-10-31 21:55:33 [req-c0892f] DECISION demo-spread2 -> compute2 (score 0.959, margin 0.000 over compute1)
+2026-10-31 21:55:44 [req-c0892f] LAUNCHED demo-spread2 on compute2 ip=192.168.102.151 secgroup=none in 11.7s
+2026-10-31 21:55:44 [req-cddb97] REQUEST instance=demo-spread3 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:55:46 [req-cddb97] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:55:46 [req-cddb97]   compute1  cpu=  0.0%  ram_alloc=  256/5925MB  ram_free= 5252MB  vcpu=1/16  guests=1  lat=0.368ms  -> PASS  score=0.959 (cpu 0.400 + ram 0.360 + latency 0.199)
+2026-10-31 21:55:46 [req-cddb97]   compute2  cpu=  0.5%  ram_alloc=  512/5925MB  ram_free= 5038MB  vcpu=2/16  guests=2  lat=0.332ms  -> PASS  score=0.937 (cpu 0.398 + ram 0.340 + latency 0.199)
+2026-10-31 21:55:46 [req-cddb97] DECISION demo-spread3 -> compute1 (score 0.959, margin 0.022 over compute2)
+2026-10-31 21:55:55 [req-cddb97] LAUNCHED demo-spread3 on compute1 ip=192.168.101.18 secgroup=none in 8.9s
+2026-10-31 21:55:55 [req-1b83b0] REQUEST instance=demo-spread4 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:55:57 [req-1b83b0] collected metrics from 2 nodes in 1.8s
+2026-10-31 21:55:57 [req-1b83b0]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 4992MB  vcpu=2/16  guests=2  lat=0.269ms  -> PASS  score=0.939 (cpu 0.400 + ram 0.340 + latency 0.199)
+2026-10-31 21:55:57 [req-1b83b0]   compute2  cpu=  0.5%  ram_alloc=  512/5925MB  ram_free= 5019MB  vcpu=2/16  guests=2  lat=0.34ms  -> PASS  score=0.937 (cpu 0.398 + ram 0.340 + latency 0.199)
+2026-10-31 21:55:57 [req-1b83b0] DECISION demo-spread4 -> compute1 (score 0.939, margin 0.002 over compute2)
+2026-10-31 21:56:06 [req-1b83b0] LAUNCHED demo-spread4 on compute1 ip=192.168.101.85 secgroup=none in 8.9s
+2026-10-31 21:56:14 [req-c03c07] REQUEST instance=demo-cpu1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:56:16 [req-c03c07] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:56:16 [req-c03c07]   compute1  cpu= 70.3%  ram_alloc=  768/5925MB  ram_free= 4830MB  vcpu=3/16  guests=3  lat=0.437ms  -> PASS  score=0.638 (cpu 0.119 + ram 0.321 + latency 0.198)
+2026-10-31 21:56:16 [req-c03c07]   compute2  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5051MB  vcpu=2/16  guests=2  lat=0.489ms  -> PASS  score=0.938 (cpu 0.400 + ram 0.340 + latency 0.198)
+2026-10-31 21:56:16 [req-c03c07] DECISION demo-cpu1 -> compute2 (score 0.939, margin 0.301 over compute1)
+2026-10-31 21:56:27 [req-c03c07] LAUNCHED demo-cpu1 on compute2 ip=192.168.102.191 secgroup=none in 11.0s
+2026-10-31 21:56:27 [req-ebfe14] REQUEST instance=demo-cpu2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:56:29 [req-ebfe14] collected metrics from 2 nodes in 2.2s
+2026-10-31 21:56:29 [req-ebfe14]   compute1  cpu= 68.2%  ram_alloc=  768/5925MB  ram_free= 4830MB  vcpu=3/16  guests=3  lat=0.329ms  -> PASS  score=0.646 (cpu 0.127 + ram 0.321 + latency 0.199)
+2026-10-31 21:56:29 [req-ebfe14]   compute2  cpu=  0.7%  ram_alloc=  768/5925MB  ram_free= 4859MB  vcpu=3/16  guests=3  lat=0.334ms  -> PASS  score=0.916 (cpu 0.397 + ram 0.321 + latency 0.199)
+2026-10-31 21:56:29 [req-ebfe14] DECISION demo-cpu2 -> compute2 (score 0.916, margin 0.270 over compute1)
+2026-10-31 21:56:40 [req-ebfe14] LAUNCHED demo-cpu2 on compute2 ip=192.168.102.182 secgroup=none in 11.0s
+2026-10-31 21:57:41 [req-a40d64] REQUEST instance=demo-filter1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 21:57:43 [req-a40d64] collected metrics from 2 nodes in 1.9s
+2026-10-31 21:57:43 [req-a40d64]   compute1  cpu=100.0%  ram_alloc=  768/5925MB  ram_free= 4836MB  vcpu=3/16  guests=3  lat=0.322ms  -> REJECT CpuUtilFilter: CPU 100.0% > 90%
+2026-10-31 21:57:43 [req-a40d64]   compute2  cpu=  0.0%  ram_alloc= 1024/5925MB  ram_free= 4630MB  vcpu=4/16  guests=4  lat=0.552ms  -> PASS  score=0.899 (cpu 0.400 + ram 0.301 + latency 0.198)
+2026-10-31 21:57:43 [req-a40d64] DECISION demo-filter1 -> compute2 (score 0.898)
+2026-10-31 21:57:54 [req-a40d64] LAUNCHED demo-filter1 on compute2 ip=192.168.102.25 secgroup=none in 11.0s
+2026-10-31 21:58:09 [req-304f8e] REQUEST instance=demo-pack1 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 21:58:11 [req-304f8e] collected metrics from 2 nodes in 1.6s
+2026-10-31 21:58:11 [req-304f8e]   compute1  cpu=  0.0%  ram_alloc=  768/5925MB  ram_free= 4868MB  vcpu=3/16  guests=3  lat=0.456ms  -> PASS  score=0.297 (cpu 0.000 + ram 0.099 + latency 0.198)
+2026-10-31 21:58:11 [req-304f8e]   compute2  cpu=  0.5%  ram_alloc= 1280/5925MB  ram_free= 4465MB  vcpu=5/16  guests=5  lat=0.407ms  -> PASS  score=0.339 (cpu 0.002 + ram 0.139 + latency 0.198)
+2026-10-31 21:58:11 [req-304f8e] DECISION demo-pack1 -> compute2 (score 0.339, margin 0.042 over compute1)
+2026-10-31 21:58:24 [req-304f8e] LAUNCHED demo-pack1 on compute2 ip=192.168.102.149 secgroup=none in 13.0s
+2026-10-31 21:58:24 [req-a6b42c] REQUEST instance=demo-pack2 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 21:58:26 [req-a6b42c] collected metrics from 2 nodes in 1.7s
+2026-10-31 21:58:26 [req-a6b42c]   compute1  cpu=  0.2%  ram_alloc=  768/5925MB  ram_free= 4863MB  vcpu=3/16  guests=3  lat=0.27ms  -> PASS  score=0.299 (cpu 0.001 + ram 0.099 + latency 0.199)
+2026-10-31 21:58:26 [req-a6b42c]   compute2  cpu=  0.7%  ram_alloc= 1792/5925MB  ram_free= 4261MB  vcpu=7/16  guests=6  lat=0.446ms  -> PASS  score=0.380 (cpu 0.003 + ram 0.179 + latency 0.198)
+2026-10-31 21:58:26 [req-a6b42c] DECISION demo-pack2 -> compute2 (score 0.380, margin 0.081 over compute1)
+2026-10-31 21:58:37 [req-a6b42c] LAUNCHED demo-pack2 on compute2 ip=192.168.102.197 secgroup=none in 11.0s
+2026-10-31 21:59:03 [req-cffdf3] REQUEST instance=demo-huge1 flavor=xlarge (4 vCPU, 8192MB RAM, 10GB disk) strategy=spread
+2026-10-31 21:59:05 [req-cffdf3] collected metrics from 2 nodes in 1.9s
+2026-10-31 21:59:05 [req-cffdf3]   compute1  cpu=  0.5%  ram_alloc=  768/5925MB  ram_free= 4841MB  vcpu=3/16  guests=3  lat=0.399ms  -> REJECT RamFilter: needs 8192MB, 4389MB unallocated
+2026-10-31 21:59:05 [req-cffdf3]   compute2  cpu=  0.2%  ram_alloc= 2304/5925MB  ram_free= 4042MB  vcpu=9/16  guests=7  lat=0.352ms  -> REJECT RamFilter: needs 8192MB, 2853MB unallocated
+2026-10-31 21:59:05 [req-cffdf3] DECISION no valid host for demo-huge1 — request rejected
+2026-10-31 21:59:16 DELETED demo-spread1 from compute1
+2026-10-31 21:59:17 DELETED demo-spread2 from compute2
+2026-10-31 21:59:17 DELETED demo-spread3 from compute1
+2026-10-31 21:59:18 DELETED demo-spread4 from compute1
+2026-10-31 21:59:18 DELETED demo-cpu1 from compute2
+2026-10-31 21:59:19 DELETED demo-cpu2 from compute2
+2026-10-31 21:59:19 DELETED demo-filter1 from compute2
+2026-10-31 21:59:20 DELETED demo-pack1 from compute2
+2026-10-31 21:59:20 DELETED demo-pack2 from compute2
+2026-10-31 22:02:02 [req-eb3cbd] REQUEST instance=demo-spread1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:02:04 [req-eb3cbd] collected metrics from 2 nodes in 1.6s
+2026-10-31 22:02:04 [req-eb3cbd]   compute1  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5431MB  vcpu=0/16  guests=0  lat=0.349ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.199)
+2026-10-31 22:02:04 [req-eb3cbd]   compute2  cpu=  0.0%  ram_alloc=  256/5925MB  ram_free= 5228MB  vcpu=1/16  guests=1  lat=0.402ms  -> PASS  score=0.959 (cpu 0.400 + ram 0.360 + latency 0.198)
+2026-10-31 22:02:04 [req-eb3cbd] DECISION demo-spread1 -> compute1 (score 0.979, margin 0.020 over compute2)
+2026-10-31 22:02:13 [req-eb3cbd] LAUNCHED demo-spread1 on compute1 ip=192.168.101.115 secgroup=none in 9.0s
+2026-10-31 22:02:13 [req-2452d9] REQUEST instance=demo-spread2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:02:14 [req-2452d9] collected metrics from 2 nodes in 1.6s
+2026-10-31 22:02:14 [req-2452d9]   compute1  cpu=  0.0%  ram_alloc=  256/5925MB  ram_free= 5233MB  vcpu=1/16  guests=1  lat=0.349ms  -> PASS  score=0.959 (cpu 0.400 + ram 0.360 + latency 0.199)
+2026-10-31 22:02:14 [req-2452d9]   compute2  cpu=  0.5%  ram_alloc=  256/5925MB  ram_free= 5234MB  vcpu=1/16  guests=1  lat=0.522ms  -> PASS  score=0.956 (cpu 0.398 + ram 0.360 + latency 0.198)
+2026-10-31 22:02:14 [req-2452d9] DECISION demo-spread2 -> compute1 (score 0.959, margin 0.003 over compute2)
+2026-10-31 22:02:25 [req-2452d9] LAUNCHED demo-spread2 on compute1 ip=192.168.101.199 secgroup=none in 10.9s
+2026-10-31 22:02:25 [req-977a81] REQUEST instance=demo-spread3 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:02:27 [req-977a81] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:02:27 [req-977a81]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5040MB  vcpu=2/16  guests=2  lat=0.331ms  -> PASS  score=0.939 (cpu 0.400 + ram 0.340 + latency 0.199)
+2026-10-31 22:02:27 [req-977a81]   compute2  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5237MB  vcpu=1/16  guests=1  lat=0.396ms  -> PASS  score=0.958 (cpu 0.399 + ram 0.360 + latency 0.198)
+2026-10-31 22:02:27 [req-977a81] DECISION demo-spread3 -> compute2 (score 0.958, margin 0.019 over compute1)
+2026-10-31 22:02:38 [req-977a81] LAUNCHED demo-spread3 on compute2 ip=192.168.102.20 secgroup=none in 10.9s
+2026-10-31 22:02:38 [req-e4b54a] REQUEST instance=demo-spread4 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:02:39 [req-e4b54a] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:02:39 [req-e4b54a]   compute1  cpu=  0.2%  ram_alloc=  512/5925MB  ram_free= 5039MB  vcpu=2/16  guests=2  lat=0.351ms  -> PASS  score=0.938 (cpu 0.399 + ram 0.340 + latency 0.199)
+2026-10-31 22:02:39 [req-e4b54a]   compute2  cpu=  0.2%  ram_alloc=  512/5925MB  ram_free= 5043MB  vcpu=2/16  guests=2  lat=0.51ms  -> PASS  score=0.938 (cpu 0.399 + ram 0.340 + latency 0.198)
+2026-10-31 22:02:39 [req-e4b54a] DECISION demo-spread4 -> compute1 (score 0.938, margin 0.001 over compute2)
+2026-10-31 22:02:50 [req-e4b54a] LAUNCHED demo-spread4 on compute1 ip=192.168.101.28 secgroup=none in 10.9s
+2026-10-31 22:03:28 [req-9f2127] REQUEST instance=demo-cpu1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:03:30 [req-9f2127] collected metrics from 2 nodes in 1.8s
+2026-10-31 22:03:30 [req-9f2127]   compute1  cpu= 70.2%  ram_alloc=  768/5925MB  ram_free= 4833MB  vcpu=3/16  guests=3  lat=0.367ms  -> PASS  score=0.638 (cpu 0.119 + ram 0.321 + latency 0.199)
+2026-10-31 22:03:30 [req-9f2127]   compute2  cpu=  0.2%  ram_alloc=  512/5925MB  ram_free= 5021MB  vcpu=2/16  guests=2  lat=0.413ms  -> PASS  score=0.938 (cpu 0.399 + ram 0.340 + latency 0.198)
+2026-10-31 22:03:30 [req-9f2127] DECISION demo-cpu1 -> compute2 (score 0.938, margin 0.300 over compute1)
+2026-10-31 22:03:39 [req-9f2127] LAUNCHED demo-cpu1 on compute2 ip=192.168.102.166 secgroup=none in 9.0s
+2026-10-31 22:03:39 [req-0322b1] REQUEST instance=demo-cpu2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:03:41 [req-0322b1] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:03:41 [req-0322b1]   compute1  cpu= 70.4%  ram_alloc=  768/5925MB  ram_free= 4835MB  vcpu=3/16  guests=3  lat=0.155ms  -> PASS  score=0.638 (cpu 0.118 + ram 0.321 + latency 0.199)
+2026-10-31 22:03:41 [req-0322b1]   compute2  cpu=  0.7%  ram_alloc=  768/5925MB  ram_free= 4846MB  vcpu=3/16  guests=3  lat=0.348ms  -> PASS  score=0.916 (cpu 0.397 + ram 0.321 + latency 0.199)
+2026-10-31 22:03:41 [req-0322b1] DECISION demo-cpu2 -> compute2 (score 0.916, margin 0.278 over compute1)
+2026-10-31 22:03:50 [req-0322b1] LAUNCHED demo-cpu2 on compute2 ip=192.168.102.18 secgroup=none in 9.0s
+2026-10-31 22:04:00 [req-d1ecca] REQUEST instance=demo-filter1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:04:02 [req-d1ecca] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:04:02 [req-d1ecca]   compute1  cpu=100.0%  ram_alloc=  768/5925MB  ram_free= 4836MB  vcpu=3/16  guests=3  lat=0.45ms  -> REJECT CpuUtilFilter: CPU 100.0% > 90%
+2026-10-31 22:04:02 [req-d1ecca]   compute2  cpu=  0.0%  ram_alloc= 1024/5925MB  ram_free= 4644MB  vcpu=4/16  guests=4  lat=0.617ms  -> PASS  score=0.898 (cpu 0.400 + ram 0.301 + latency 0.198)
+2026-10-31 22:04:02 [req-d1ecca] DECISION demo-filter1 -> compute2 (score 0.898)
+2026-10-31 22:04:12 [req-d1ecca] LAUNCHED demo-filter1 on compute2 ip=192.168.102.48 secgroup=none in 9.8s
+2026-10-31 22:04:52 [req-fbe890] REQUEST instance=demo-pack1 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 22:04:54 [req-fbe890] collected metrics from 2 nodes in 1.6s
+2026-10-31 22:04:54 [req-fbe890]   compute1  cpu=  0.0%  ram_alloc=  768/5925MB  ram_free= 4830MB  vcpu=3/16  guests=3  lat=0.281ms  -> PASS  score=0.298 (cpu 0.000 + ram 0.099 + latency 0.199)
+2026-10-31 22:04:54 [req-fbe890]   compute2  cpu=  0.2%  ram_alloc= 1280/5925MB  ram_free= 4435MB  vcpu=5/16  guests=5  lat=0.154ms  -> PASS  score=0.339 (cpu 0.001 + ram 0.139 + latency 0.199)
+2026-10-31 22:04:54 [req-fbe890] DECISION demo-pack1 -> compute2 (score 0.339, margin 0.041 over compute1)
+2026-10-31 22:05:05 [req-fbe890] LAUNCHED demo-pack1 on compute2 ip=192.168.102.66 secgroup=none in 10.9s
+2026-10-31 22:05:05 [req-53ea2a] REQUEST instance=demo-pack2 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 22:05:07 [req-53ea2a] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:05:07 [req-53ea2a]   compute1  cpu=  0.2%  ram_alloc=  768/5925MB  ram_free= 4849MB  vcpu=3/16  guests=3  lat=0.321ms  -> PASS  score=0.299 (cpu 0.001 + ram 0.099 + latency 0.199)
+2026-10-31 22:05:07 [req-53ea2a]   compute2  cpu=  0.5%  ram_alloc= 1792/5925MB  ram_free= 4256MB  vcpu=7/16  guests=6  lat=0.309ms  -> PASS  score=0.379 (cpu 0.002 + ram 0.179 + latency 0.199)
+2026-10-31 22:05:07 [req-53ea2a] DECISION demo-pack2 -> compute2 (score 0.380, margin 0.081 over compute1)
+2026-10-31 22:05:18 [req-53ea2a] LAUNCHED demo-pack2 on compute2 ip=192.168.102.72 secgroup=none in 10.9s
+2026-10-31 22:05:32 [req-a1d0cf] REQUEST instance=demo-huge1 flavor=xlarge (4 vCPU, 8192MB RAM, 10GB disk) strategy=spread
+2026-10-31 22:05:34 [req-a1d0cf] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:05:34 [req-a1d0cf]   compute1  cpu=  0.0%  ram_alloc=  768/5925MB  ram_free= 4861MB  vcpu=3/16  guests=3  lat=0.221ms  -> REJECT RamFilter: needs 8192MB, 4389MB unallocated
+2026-10-31 22:05:34 [req-a1d0cf]   compute2  cpu=  0.0%  ram_alloc= 2304/5925MB  ram_free= 4062MB  vcpu=9/16  guests=7  lat=0.23ms  -> REJECT RamFilter: needs 8192MB, 2853MB unallocated
+2026-10-31 22:05:34 [req-a1d0cf] DECISION no valid host for demo-huge1 — request rejected
+2026-10-31 22:05:44 DELETED demo-spread1 from compute1
+2026-10-31 22:05:45 DELETED demo-spread2 from compute1
+2026-10-31 22:05:45 DELETED demo-spread3 from compute2
+2026-10-31 22:05:46 DELETED demo-spread4 from compute1
+2026-10-31 22:05:46 DELETED demo-cpu1 from compute2
+2026-10-31 22:05:47 DELETED demo-cpu2 from compute2
+2026-10-31 22:05:47 DELETED demo-filter1 from compute2
+2026-10-31 22:05:48 DELETED demo-pack1 from compute2
+2026-10-31 22:05:48 DELETED demo-pack2 from compute2
+2026-10-31 22:07:55 DELETED web1 from compute2
+2026-10-31 22:08:40 [req-8dd05f] REQUEST instance=demo-spread1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:08:42 [req-8dd05f] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:08:42 [req-8dd05f]   compute1  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5430MB  vcpu=0/16  guests=0  lat=0.296ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.199)
+2026-10-31 22:08:42 [req-8dd05f]   compute2  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5401MB  vcpu=0/16  guests=0  lat=0.181ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.199)
+2026-10-31 22:08:42 [req-8dd05f] DECISION demo-spread1 -> compute2 (score 0.979, margin 0.000 over compute1)
+2026-10-31 22:08:53 [req-8dd05f] LAUNCHED demo-spread1 on compute2 ip=192.168.102.78 secgroup=none in 10.9s
+2026-10-31 22:08:53 [req-1eb15d] REQUEST instance=demo-spread2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:08:55 [req-1eb15d] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:08:55 [req-1eb15d]   compute1  cpu=  0.0%  ram_alloc=    0/5925MB  ram_free= 5433MB  vcpu=0/16  guests=0  lat=0.399ms  -> PASS  score=0.979 (cpu 0.400 + ram 0.380 + latency 0.198)
+2026-10-31 22:08:55 [req-1eb15d]   compute2  cpu=  0.0%  ram_alloc=  256/5925MB  ram_free= 5195MB  vcpu=1/16  guests=1  lat=0.309ms  -> PASS  score=0.959 (cpu 0.400 + ram 0.360 + latency 0.199)
+2026-10-31 22:08:55 [req-1eb15d] DECISION demo-spread2 -> compute1 (score 0.979, margin 0.019 over compute2)
+2026-10-31 22:09:06 [req-1eb15d] LAUNCHED demo-spread2 on compute1 ip=192.168.101.163 secgroup=none in 11.0s
+2026-10-31 22:09:06 [req-6421c4] REQUEST instance=demo-spread3 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:09:08 [req-6421c4] collected metrics from 2 nodes in 1.8s
+2026-10-31 22:09:08 [req-6421c4]   compute1  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5215MB  vcpu=1/16  guests=1  lat=0.265ms  -> PASS  score=0.958 (cpu 0.399 + ram 0.360 + latency 0.199)
+2026-10-31 22:09:08 [req-6421c4]   compute2  cpu=  0.2%  ram_alloc=  256/5925MB  ram_free= 5186MB  vcpu=1/16  guests=1  lat=0.229ms  -> PASS  score=0.959 (cpu 0.399 + ram 0.360 + latency 0.199)
+2026-10-31 22:09:08 [req-6421c4] DECISION demo-spread3 -> compute2 (score 0.959, margin 0.000 over compute1)
+2026-10-31 22:09:18 [req-6421c4] LAUNCHED demo-spread3 on compute2 ip=192.168.102.150 secgroup=none in 10.9s
+2026-10-31 22:09:18 [req-e0f548] REQUEST instance=demo-spread4 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:09:20 [req-e0f548] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:09:20 [req-e0f548]   compute1  cpu=  0.5%  ram_alloc=  256/5925MB  ram_free= 5233MB  vcpu=1/16  guests=1  lat=0.452ms  -> PASS  score=0.956 (cpu 0.398 + ram 0.360 + latency 0.198)
+2026-10-31 22:09:20 [req-e0f548]   compute2  cpu=  0.5%  ram_alloc=  512/5925MB  ram_free= 4998MB  vcpu=2/16  guests=2  lat=0.352ms  -> PASS  score=0.937 (cpu 0.398 + ram 0.340 + latency 0.199)
+2026-10-31 22:09:20 [req-e0f548] DECISION demo-spread4 -> compute1 (score 0.957, margin 0.019 over compute2)
+2026-10-31 22:09:31 [req-e0f548] LAUNCHED demo-spread4 on compute1 ip=192.168.101.94 secgroup=none in 10.9s
+2026-10-31 22:09:46 [req-8a129d] REQUEST instance=demo-cpu1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:09:47 [req-8a129d] collected metrics from 2 nodes in 1.8s
+2026-10-31 22:09:47 [req-8a129d]   compute1  cpu= 70.2%  ram_alloc=  512/5925MB  ram_free= 5023MB  vcpu=2/16  guests=2  lat=0.374ms  -> PASS  score=0.658 (cpu 0.119 + ram 0.340 + latency 0.199)
+2026-10-31 22:09:47 [req-8a129d]   compute2  cpu=  0.2%  ram_alloc=  512/5925MB  ram_free= 5022MB  vcpu=2/16  guests=2  lat=0.375ms  -> PASS  score=0.938 (cpu 0.399 + ram 0.340 + latency 0.199)
+2026-10-31 22:09:47 [req-8a129d] DECISION demo-cpu1 -> compute2 (score 0.938, margin 0.280 over compute1)
+2026-10-31 22:09:58 [req-8a129d] LAUNCHED demo-cpu1 on compute2 ip=192.168.102.98 secgroup=none in 11.0s
+2026-10-31 22:09:58 [req-30186b] REQUEST instance=demo-cpu2 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:10:00 [req-30186b] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:10:00 [req-30186b]   compute1  cpu= 70.4%  ram_alloc=  512/5925MB  ram_free= 5022MB  vcpu=2/16  guests=2  lat=0.592ms  -> PASS  score=0.656 (cpu 0.118 + ram 0.340 + latency 0.198)
+2026-10-31 22:10:00 [req-30186b]   compute2  cpu=  0.2%  ram_alloc=  768/5925MB  ram_free= 4815MB  vcpu=3/16  guests=3  lat=0.673ms  -> PASS  score=0.917 (cpu 0.399 + ram 0.321 + latency 0.197)
+2026-10-31 22:10:00 [req-30186b] DECISION demo-cpu2 -> compute2 (score 0.917, margin 0.261 over compute1)
+2026-10-31 22:10:12 [req-30186b] LAUNCHED demo-cpu2 on compute2 ip=192.168.102.179 secgroup=none in 11.5s
+2026-10-31 22:10:45 [req-1bd451] REQUEST instance=demo-filter1 flavor=small (1 vCPU, 256MB RAM, 2GB disk) strategy=spread
+2026-10-31 22:10:48 [req-1bd451] collected metrics from 2 nodes in 2.4s
+2026-10-31 22:10:48 [req-1bd451]   compute1  cpu=100.0%  ram_alloc=  512/5925MB  ram_free= 5020MB  vcpu=2/16  guests=2  lat=0.211ms  -> REJECT CpuUtilFilter: CPU 100.0% > 90%
+2026-10-31 22:10:48 [req-1bd451]   compute2  cpu=  0.0%  ram_alloc= 1024/5925MB  ram_free= 4602MB  vcpu=4/16  guests=4  lat=0.368ms  -> PASS  score=0.899 (cpu 0.400 + ram 0.301 + latency 0.199)
+2026-10-31 22:10:48 [req-1bd451] DECISION demo-filter1 -> compute2 (score 0.899)
+2026-10-31 22:10:59 [req-1bd451] LAUNCHED demo-filter1 on compute2 ip=192.168.102.10 secgroup=none in 11.0s
+2026-10-31 22:11:12 [req-8a2cb7] REQUEST instance=demo-pack1 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 22:11:14 [req-8a2cb7] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:11:14 [req-8a2cb7]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5050MB  vcpu=2/16  guests=2  lat=0.288ms  -> PASS  score=0.278 (cpu 0.000 + ram 0.079 + latency 0.199)
+2026-10-31 22:11:14 [req-8a2cb7]   compute2  cpu=  0.2%  ram_alloc= 1280/5925MB  ram_free= 4439MB  vcpu=5/16  guests=5  lat=0.468ms  -> PASS  score=0.338 (cpu 0.001 + ram 0.139 + latency 0.198)
+2026-10-31 22:11:14 [req-8a2cb7] DECISION demo-pack1 -> compute2 (score 0.338, margin 0.060 over compute1)
+2026-10-31 22:11:25 [req-8a2cb7] LAUNCHED demo-pack1 on compute2 ip=192.168.102.119 secgroup=none in 11.0s
+2026-10-31 22:11:25 [req-549546] REQUEST instance=demo-pack2 flavor=medium (2 vCPU, 512MB RAM, 4GB disk) strategy=pack
+2026-10-31 22:11:26 [req-549546] collected metrics from 2 nodes in 1.7s
+2026-10-31 22:11:26 [req-549546]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5051MB  vcpu=2/16  guests=2  lat=0.394ms  -> PASS  score=0.278 (cpu 0.000 + ram 0.079 + latency 0.198)
+2026-10-31 22:11:26 [req-549546]   compute2  cpu=  0.0%  ram_alloc= 1792/5925MB  ram_free= 4252MB  vcpu=7/16  guests=6  lat=0.404ms  -> PASS  score=0.377 (cpu 0.000 + ram 0.179 + latency 0.198)
+2026-10-31 22:11:26 [req-549546] DECISION demo-pack2 -> compute2 (score 0.377, margin 0.099 over compute1)
+2026-10-31 22:11:35 [req-549546] LAUNCHED demo-pack2 on compute2 ip=192.168.102.158 secgroup=none in 8.9s
+2026-10-31 22:11:51 [req-8af75c] REQUEST instance=demo-huge1 flavor=xlarge (4 vCPU, 8192MB RAM, 10GB disk) strategy=spread
+2026-10-31 22:11:53 [req-8af75c] collected metrics from 2 nodes in 1.9s
+2026-10-31 22:11:53 [req-8af75c]   compute1  cpu=  0.0%  ram_alloc=  512/5925MB  ram_free= 5023MB  vcpu=2/16  guests=2  lat=0.218ms  -> REJECT RamFilter: needs 8192MB, 4645MB unallocated
+2026-10-31 22:11:53 [req-8af75c]   compute2  cpu=  0.0%  ram_alloc= 2304/5925MB  ram_free= 4024MB  vcpu=9/16  guests=7  lat=0.141ms  -> REJECT RamFilter: needs 8192MB, 2853MB unallocated
+2026-10-31 22:11:53 [req-8af75c] DECISION no valid host for demo-huge1 — request rejected
+2026-10-31 22:12:00 DELETED demo-spread1 from compute2
+2026-10-31 22:12:01 DELETED demo-spread2 from compute1
+2026-10-31 22:12:01 DELETED demo-spread3 from compute2
+2026-10-31 22:12:02 DELETED demo-spread4 from compute1
+2026-10-31 22:12:02 DELETED demo-cpu1 from compute2
+2026-10-31 22:12:03 DELETED demo-cpu2 from compute2
+2026-10-31 22:12:03 DELETED demo-filter1 from compute2
+2026-10-31 22:12:04 DELETED demo-pack1 from compute2
+2026-10-31 22:12:04 DELETED demo-pack2 from compute2

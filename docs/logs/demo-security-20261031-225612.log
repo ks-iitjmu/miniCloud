@@ -1,0 +1,108 @@
+
+==== 1. SSH policy: keys only ====
+$ ssh -o PubkeyAuthentication=no cloudadmin@controller   (password attempt)
+cloudadmin@10.10.0.10: Permission denied (publickey).
+$ effective sshd settings on compute1
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+allowusers cloudadmin
+
+==== 2. Management plane: no lateral movement between nodes ====
+$ compute2 -> compute1:22
+BLOCKED (dropped by nftables, logged MC-DROP-IN)
+$ compute1 -> controller:22
+BLOCKED (dropped by nftables, logged MC-DROP-IN)
+$ firewall input chain on compute1
+  type filter hook input priority filter; policy drop;
+  iif "lo" accept
+  ct state established,related accept
+  ct state invalid drop
+  meta l4proto ipv6-icmp accept
+  iifname "mcbr-tenant" udp dport { 53, 67 } accept
+  iifname "mcbr-tenant" tcp dport 53 accept
+  iifname "mcbr-tenant" limit rate 30/minute burst 5 packets log prefix "MC-GUEST-TO-HOST: "
+  iifname "mcbr-tenant" drop
+  ip saddr 10.10.0.0/24 icmp type echo-request limit rate 20/second burst 5 packets accept
+  tcp dport 22 ip saddr @admin_hosts accept comment "controller + operator only"
+  limit rate 30/minute burst 5 packets log prefix "MC-DROP-IN: "
+
+==== 3. Security groups and guest isolation ====
+default  inbound allowed: udp (dhcp reply), icmp, tcp:22
+locked   inbound allowed: udp (dhcp reply)
+web      inbound allowed: udp (dhcp reply), icmp, tcp:22, tcp:80, tcp:443
+(all groups: outbound allowed, replies allowed, anti-spoofing via clean-traffic)
+2026-10-31 22:56:30 [req-6d0ada] LAUNCHED sec-a on compute1 ip=192.168.101.74 secgroup=default hostkey=pinned in 9.0s
+2026-10-31 22:56:41 [req-6e97dd] LAUNCHED sec-b on compute1 ip=192.168.101.117 secgroup=default hostkey=pinned in 9.0s
+2026-10-31 22:56:54 [req-9be1fe] LAUNCHED sec-c on compute1 ip=192.168.101.104 secgroup=locked hostkey=pinned in 11.0s
+$ mc-isolation-test 192.168.101.74 192.168.101.117 192.168.101.104   (on compute1, the guests' gateway)
+Security groups (libvirt nwfilter):
+  gateway -> 192.168.101.74 ping   (default: ICMP in)     REACHABLE  expected REACHABLE  [PASS]
+  gateway -> 192.168.101.74 ssh    (default: tcp/22 in)   REACHABLE  expected REACHABLE  [PASS]
+  gateway -> 192.168.101.104 ping   (locked: nothing in)  BLOCKED    expected BLOCKED    [PASS]
+  gateway -> 192.168.101.104 ssh    (locked: nothing in)  BLOCKED    expected BLOCKED    [PASS]
+Guest isolation (bridge port isolation + nftables):
+  192.168.101.74 -> 192.168.101.117  guest-to-guest       BLOCKED    expected BLOCKED    [PASS]
+  192.168.101.74 -> 10.10.0.10  guest-to-controller       BLOCKED    expected BLOCKED    [PASS]
+  192.168.101.74 -> 10.10.0.11:22  guest-to-hypervisor (mgmt IP) BLOCKED    expected BLOCKED    [PASS]
+  192.168.101.74 -> 192.168.101.1:22  guest-to-hypervisor (gateway) BLOCKED    expected BLOCKED    [PASS]
+  192.168.101.74 -> 1.1.1.1  internet egress              REACHABLE  expected REACHABLE  [PASS]
+Result: 9 passed, 0 failed
+
+==== 4. SSH brute force -> fail2ban ====
+$ controller tries 4 logins as 'hacker' on compute2
+hacker@compute2: Permission denied (publickey).
+hacker@compute2: Permission denied (publickey).
+hacker@compute2: Permission denied (publickey).
+hacker@compute2: Permission denied (publickey).
+$ ban status (operator host is in ignoreip, so it can still manage compute2)
+|  |- Currently failed:	1
+   |- Currently banned:	1
+   `- Banned IP list:	10.10.0.10
+$ scheduler view: compute2 is now unreachable from the controller
+flavor=small strategy=spread
+NODE      CPU   RAM_ALLOC_MB  RAM_FREE_MB  VCPU  GUESTS  RTT_MS  SCHEDULER                                                                                  
+compute1  0.0%  576/5925      4806         3/16  3       0.378   PASS score=0.934                                                                           
+compute2  -     -             -            -     -       -       ComputeFilter: node unreachable (ssh: connect to host compute2 port 22: Connection refused)
+$ operator lifts the ban
+unbanned 10.10.0.10
+
+==== 5. Audit trail: tampering with identity files ====
+$ compute1: useradd mallory && userdel mallory
+$ local audit trail (ausearch -k mc-identity), who changed what
+     16 auid=cloudadmin comm=useradd exe=/usr/sbin/useradd
+     16 auid=cloudadmin comm=userdel exe=/usr/sbin/userdel
+$ same events in the controller's central log
+48 mc-identity records received centrally
+
+==== 6. Resource exhaustion ====
+$ compute1: stress-ng saturates all CPUs for 60s; monitor runs every 30s
+2026-10-31T22:57:34.977517+05:30 compute1 minicloud-monitor: RESOURCE_ALERT metric=cpu value=100% threshold=90%
+
+==== 7. Central security report (controller) ====
+Central security log: /var/log/minicloud/security.log (68 events since 2026-10-31T22:56:12.215160+05:30)
+
+SSH authentication failures (node <- source)
+        4 compute2 <- 10.10.0.10
+        1 controller <- 10.10.0.1
+
+fail2ban bans
+  2026-10-31T22:57:16.408446+05:30  compute2  Ban 10.10.0.10 (jail sshd)
+  2026-10-31T22:57:21.428022+05:30  compute2  Unban 10.10.0.10 (jail sshd)
+
+Firewall drops (node, rule, source -> destination:port)
+        3 controller MC-DROP-IN 10.10.0.11 -> 10.10.0.10:22 TCP
+        3 compute1 MC-DROP-IN 10.10.0.12 -> 10.10.0.11:22 TCP
+        2 compute1 MC-GUEST-TO-MGMT 192.168.101.74 -> 10.10.0.10: ICMP
+        2 compute1 MC-GUEST-TO-HOST 192.168.101.74 -> 192.168.101.1:22 TCP
+        2 compute1 MC-GUEST-TO-HOST 192.168.101.74 -> 10.10.0.11:22 TCP
+
+Resource exhaustion
+  2026-10-31T22:57:34.977517+05:30  compute1  RESOURCE_ALERT metric=cpu value=100% threshold=90%
+
+Audited changes to protected files (node, key)
+       16 compute1 mc-identity
+
+==== Cleanup ====
+test guests removed
+Transcript saved to /home/kunalsharma/miniCloud/docs/logs/demo-security-20261031-225612.log

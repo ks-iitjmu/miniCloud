@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# MiniCloud security console (controller). Reads the central security log
+# that every node feeds via rsyslog.
+#   mc-security report [--since ISO-TIME]   summary of incidents by type and source
+#   mc-security tail [N]       last N security events (default 30)
+#   mc-security follow         live stream
+#   mc-security bans           fail2ban status on every node
+#   mc-security unban <ip>     lift a ban everywhere
+set -euo pipefail
+source /etc/minicloud/node.env
+LOG=/var/log/minicloud/security.log
+NODES=("controller" $COMPUTE_NODES)
+
+on_node() {   # run a command locally on the controller, over SSH elsewhere
+  local node=$1; shift
+  if [[ $node == controller ]]; then bash -c "$*"; else ssh -o BatchMode=yes "$node" "$*"; fi
+}
+
+section() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+
+report() {
+  # Lines start with an RFC 3339 timestamp, so a string compare filters by time
+  local since=${1:-} events
+  events=$(awk -v s="$since" '$1 >= s' "$LOG")
+  [[ -n $events ]] || { echo "no security events recorded${since:+ since $since}"; return; }
+  echo "Central security log: $LOG ($(wc -l <<<"$events") events since $(head -1 <<<"$events" | cut -d' ' -f1))"
+
+  section "SSH authentication failures (node <- source)"
+  grep -E ' sshd(-session)?\[' <<<"$events" |
+    grep -E 'Invalid user|Failed (password|publickey)|authenticating user .*preauth|Disconnected from invalid user' |
+    sed -nE 's/^\S+ (\S+) .*(from|by( invalid| authenticating)? user \S+) ([0-9.]+).*/\1 <- \4/p' |
+    sort | uniq -c | sort -rn | sed 's/^/  /' || true
+
+  section "fail2ban bans"
+  grep -E 'fail2ban.*(Ban|Unban) ' <<<"$events" |
+    sed -nE 's/^(\S+) (\S+) .*\[(\S+)\] (Ban|Unban) (\S+).*/  \1  \2  \4 \5 (jail \3)/p' || true
+
+  section "Firewall drops (node, rule, source -> destination:port)"
+  grep -E 'MC-[A-Z-]+:' <<<"$events" |
+    sed -nE 's/^\S+ (\S+) .*(MC-[A-Z-]+): .*SRC=(\S+) DST=(\S+) .*PROTO=(\S+)( .*DPT=([0-9]+))?.*/\1 \2 \3 -> \4:\7 \5/p' |
+    sort | uniq -c | sort -rn | sed 's/^/  /' || true
+
+  section "Resource exhaustion"
+  grep -E 'RESOURCE_(ALERT|OK)' <<<"$events" |
+    sed -nE 's/^(\S+) (\S+) .*(RESOURCE_\S+ .*)/  \1  \2  \3/p' || true
+
+  section "Audited changes to protected files (node, key)"
+  grep -oE '^\S+ \S+ .*key="mc-[a-z-]+"' <<<"$events" |
+    sed -nE 's/^\S+ (\S+) .*key="(mc-[a-z-]+)"/\1 \2/p' |
+    sort | uniq -c | sort -rn | sed 's/^/  /' || true
+}
+
+bans() {
+  for n in "${NODES[@]}"; do
+    banned=$(on_node "$n" "sudo fail2ban-client get sshd banip 2>/dev/null" || echo "?")
+    printf '  %-10s sshd jail banned: %s\n' "$n" "${banned:-none}"
+  done
+}
+
+unban() {
+  for n in "${NODES[@]}"; do
+    on_node "$n" "sudo fail2ban-client unban $1 >/dev/null 2>&1" && echo "  $n: unbanned $1" || true
+  done
+}
+
+case ${1:-report} in
+  report) if [[ ${2:-} == --since ]]; then report "${3:-}"; else report; fi ;;
+  tail)   tail -n "${2:-30}" "$LOG" ;;
+  follow) tail -F "$LOG" ;;
+  bans)   bans ;;
+  unban)  [[ -n ${2:-} ]] || { echo "usage: $0 unban <ip>" >&2; exit 2; }; unban "$2" ;;
+  *)      sed -n '2,9p' "$0"; exit 2 ;;
+esac

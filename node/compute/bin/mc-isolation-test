@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Probe guest isolation from this compute node (the guests' gateway).
+#   mc-isolation-test <ip-of-guest-in-default> <ip-of-2nd-guest> <ip-of-guest-in-locked>
+# Commands "inside" a guest run over SSH with the node's guest key, which
+# mc-guest-create injects into every guest.
+set -uo pipefail
+[[ $# -eq 3 ]] || { echo "usage: $0 <default-guest-ip> <second-guest-ip> <locked-guest-ip>" >&2; exit 2; }
+A=$1 B=$2 L=$3
+source /etc/minicloud/node.env
+GW=${TENANT_PREFIX}.1
+
+in_a() {
+  # Host keys were pinned from the guest's console log by mc-guest-create
+  ssh -i /etc/minicloud/guest_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+    -o UserKnownHostsFile=/var/lib/minicloud/guest_known_hosts \
+    -o ConnectTimeout=5 -o LogLevel=ERROR "cirros@$A" "$@"
+}
+
+# wait for the guest's sshd (CirrOS needs ~20-30 s after getting its IP)
+for _ in $(seq 1 30); do in_a true 2>/dev/null && break; sleep 2; done
+
+pass=0 fail=0
+probe() {   # probe <expected REACHABLE|BLOCKED> <description> <command...>
+  local want=$1 desc=$2; shift 2
+  local got=BLOCKED
+  "$@" >/dev/null 2>&1 && got=REACHABLE
+  if [[ $got == "$want" ]]; then mark="\033[32mPASS\033[0m"; pass=$((pass + 1)); else mark="\033[31mFAIL\033[0m"; fail=$((fail + 1)); fi
+  printf "  %-55s %-10s expected %-10s [%b]\n" "$desc" "$got" "$want" "$mark"
+}
+
+echo "Security groups (libvirt nwfilter):"
+probe REACHABLE "gateway -> $A ping   (default: ICMP in)"     ping -c2 -W2 "$A"
+probe REACHABLE "gateway -> $A ssh    (default: tcp/22 in)"  in_a true
+probe BLOCKED   "gateway -> $L ping   (locked: nothing in)"   ping -c2 -W2 "$L"
+probe BLOCKED   "gateway -> $L ssh    (locked: nothing in)"   nc -z -w3 "$L" 22
+echo "Guest isolation (bridge port isolation + nftables):"
+probe BLOCKED   "$A -> $B  guest-to-guest"                    in_a "ping -c2 -W2 $B"
+probe BLOCKED   "$A -> $CONTROLLER_IP  guest-to-controller"   in_a "ping -c2 -W2 $CONTROLLER_IP"
+probe BLOCKED   "$A -> $NODE_IP:22  guest-to-hypervisor (mgmt IP)" in_a "nc -w3 $NODE_IP 22 </dev/null | grep -q SSH"
+probe BLOCKED   "$A -> $GW:22  guest-to-hypervisor (gateway)" in_a "nc -w3 $GW 22 </dev/null | grep -q SSH"
+probe REACHABLE "$A -> 1.1.1.1  internet egress"              in_a "ping -c2 -W3 1.1.1.1"
+echo "Result: $pass passed, $fail failed"
+[[ $fail -eq 0 ]]

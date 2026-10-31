@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""mc — MiniCloud command-line client (runs on the controller).
+
+  mc nodes   [--flavor F] [--strategy S]       live metrics, filter result and score per node
+  mc launch  NAME [--flavor F] [--image I] [--secgroup G] [--strategy spread|pack] [--host N] [--dry-run]
+  mc delete  NAME
+  mc start|stop|reboot NAME
+  mc console NAME [--lines N]                   guest serial console log
+  mc publish NAME [--port 80]                   make a website reachable from the LAN
+  mc unpublish NAME
+  mc show NAME [--json]
+  mc images
+  mc list                                       instances known to the controller
+  mc flavors
+  mc secgroups                                  security groups and their inbound rules
+"""
+
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "lib"))
+import cloud  # noqa: E402
+import scheduler  # noqa: E402
+
+
+def table(rows, headers):
+    widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows)]
+    for row in [headers, *rows]:
+        print("  ".join(str(c).ljust(w) for c, w in zip(row, widths)))
+
+
+def cmd_nodes(args, cfg, flavors):
+    view = cloud.node_view(cfg, flavors, args.flavor, args.strategy)
+    rows = []
+    for e in view["nodes"]:
+        m = e["metrics"]
+        if "error" in m:
+            rows.append([m["node"], "-", "-", "-", "-", "-", "-", e["rejected"]])
+            continue
+        rows.append([m["node"], f"{m['cpu_util']}%", f"{m['mem_alloc_mb']}/{m['mem_total_mb']}",
+                     m["mem_avail_mb"], f"{m['vcpus_alloc']}/{e['vcpu_cap']:g}", m["guests"],
+                     m["latency_ms"], e["rejected"] or f"PASS score={e['score']:.3f}"])
+    print(f"flavor={view['flavor']} strategy={view['strategy']}")
+    table(rows, ["NODE", "CPU", "RAM_ALLOC_MB", "RAM_FREE_MB", "VCPU", "GUESTS", "RTT_MS", "SCHEDULER"])
+
+
+def cmd_launch(args, cfg, flavors):
+    # the scheduler itself prints its reasoning through the log handler
+    r = cloud.launch(cfg, flavors, args.name, args.flavor, args.secgroup,
+                     args.strategy, args.host, args.dry_run, args.image)
+    if r["instance"] and args.image == "ubuntu-web":
+        print(f"{args.name}: nginx installs on first boot (about 2 min). Next: mc publish {args.name}")
+
+
+def cmd_publish(args, cfg, flavors):
+    r = cloud.publish(cfg, args.name, args.port)
+    print(f"{args.name} is published on port {r['port']}: {r['url']}")
+
+
+def cmd_unpublish(args, cfg, flavors):
+    cloud.unpublish(cfg, args.name)
+    print(f"{args.name}: website ports closed")
+
+
+def cmd_show(args, cfg, flavors):
+    inst = cloud.show(args.name)
+    if args.json:
+        print(json.dumps(inst))
+    else:
+        for k, v in inst.items():
+            print(f"{k:<10} {v}")
+
+
+def cmd_images(args, cfg, flavors):
+    table([[n, i["min_ram_mb"], i["min_disk_gb"], i["description"]] for n, i in cloud.images().items()],
+          ["IMAGE", "MIN_RAM_MB", "MIN_DISK_GB", "DESCRIPTION"])
+
+
+def cmd_delete(args, cfg, flavors):
+    print(cloud.delete(cfg, args.name))
+
+
+def cmd_power(args, cfg, flavors):
+    r = cloud.power(cfg, args.name, args.cmd)
+    print(f"{args.name}: {r.get('state', args.cmd)}")
+
+
+def cmd_console(args, cfg, flavors):
+    print(cloud.console_log(args.name, args.lines), end="")
+
+
+def cmd_list(args, cfg, flavors):
+    rows = [[i["name"], i["node"], i["flavor"], i["image"], i["state"], i["ip"], i["secgroup"],
+             " ".join(i["urls"]) or "-", i["created"] or "untracked"] for i in cloud.list_instances()]
+    table(rows, ["NAME", "NODE", "FLAVOR", "IMAGE", "STATE", "IP", "SECGROUP", "WEBSITE", "CREATED"])
+
+
+def cmd_flavors(args, cfg, flavors):
+    table([[n, f["vcpus"], f["ram_mb"], f["disk_gb"]] for n, f in flavors.items()],
+          ["FLAVOR", "VCPUS", "RAM_MB", "DISK_GB"])
+
+
+def cmd_secgroups(args, cfg, flavors):
+    for g in cloud.secgroups():
+        print(f"{g['name']:<8} inbound allowed: {', '.join(g['inbound'])}")
+    print("(all groups: outbound allowed, replies allowed, anti-spoofing via clean-traffic)")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="mc", description="MiniCloud client")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("nodes", help="show compute node metrics and scheduler view")
+    s.add_argument("--flavor", default="small")
+    s.add_argument("--strategy", choices=["spread", "pack"])
+    s.set_defaults(func=cmd_nodes)
+
+    s = sub.add_parser("launch", help="schedule and boot an instance")
+    s.add_argument("name")
+    s.add_argument("--flavor", default="small")
+    s.add_argument("--secgroup", default="default")
+    s.add_argument("--image", default="cirros", help="see 'mc images'")
+    s.add_argument("--strategy", choices=["spread", "pack"])
+    s.add_argument("--host", help="restrict placement to one compute node")
+    s.add_argument("--dry-run", action="store_true", help="only show the placement decision")
+    s.set_defaults(func=cmd_launch)
+
+    s = sub.add_parser("delete", help="delete an instance")
+    s.add_argument("name")
+    s.set_defaults(func=cmd_delete)
+
+    for action in cloud.POWER_ACTIONS:
+        s = sub.add_parser(action, help=f"{action} an instance")
+        s.add_argument("name")
+        s.set_defaults(func=cmd_power)
+
+    s = sub.add_parser("console", help="show an instance's serial console log")
+    s.add_argument("name")
+    s.add_argument("--lines", type=int, default=60)
+    s.set_defaults(func=cmd_console)
+
+    s = sub.add_parser("publish", help="make an instance's web port reachable from the LAN")
+    s.add_argument("name")
+    s.add_argument("--port", type=int, default=80)
+    s.set_defaults(func=cmd_publish)
+
+    s = sub.add_parser("unpublish", help="close an instance's published ports")
+    s.add_argument("name")
+    s.set_defaults(func=cmd_unpublish)
+
+    s = sub.add_parser("show", help="one instance's details")
+    s.add_argument("name")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_show)
+
+    sub.add_parser("images", help="list guest images").set_defaults(func=cmd_images)
+    sub.add_parser("list", help="list instances").set_defaults(func=cmd_list)
+    sub.add_parser("flavors", help="list flavors").set_defaults(func=cmd_flavors)
+    sub.add_parser("secgroups", help="list security groups").set_defaults(func=cmd_secgroups)
+
+    args = p.parse_args()
+    try:
+        args.func(args, scheduler.load_config(), scheduler.load_flavors())
+    except scheduler.NoValidHost as e:
+        sys.exit(f"ERROR: {e}")
+    except cloud.CloudError as e:
+        sys.exit(f"ERROR: {e}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,4 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f2f3f3; color: #16191f; }
+main { max-width: 40rem; margin: 4rem auto; padding: 2rem; background: #fff; border-radius: 8px; }
+h1 { color: #ec7211; }
+pre { background: #232f3e; color: #fff; padding: 1rem; border-radius: 6px; overflow-x: auto; }

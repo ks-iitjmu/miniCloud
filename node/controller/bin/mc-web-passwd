@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Create or change a MiniCloud web console user.
+
+  mc-web-passwd <user>            prompts for the password
+  mc-web-passwd <user> --stdin    reads it from standard input (used by deploy)
+  mc-web-passwd <user> --delete
+"""
+
+import getpass
+import hashlib
+import json
+import os
+import secrets
+import sys
+
+USERS_FILE = "/var/lib/minicloud/web_users.json"
+ITERATIONS = 200_000
+
+if len(sys.argv) < 2 or not sys.argv[1].replace("_", "").replace("-", "").isalnum():
+    sys.exit(__doc__)
+user, flag = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
+
+try:
+    with open(USERS_FILE) as fh:
+        users = json.load(fh)
+except FileNotFoundError:
+    users = {}
+
+if flag == "--delete":
+    users.pop(user, None)
+else:
+    password = sys.stdin.readline().rstrip("\n") if flag == "--stdin" else getpass.getpass(f"Password for {user}: ")
+    if len(password) < 10:
+        sys.exit("password must be at least 10 characters")
+    salt = secrets.token_bytes(16)
+    users[user] = {"salt": salt.hex(), "iterations": ITERATIONS,
+                   "hash": hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ITERATIONS).hex()}
+
+old_umask = os.umask(0o077)
+with open(USERS_FILE + ".tmp", "w") as fh:
+    json.dump(users, fh, indent=2)
+os.umask(old_umask)
+os.replace(USERS_FILE + ".tmp", USERS_FILE)
+print(f"{'deleted' if flag == '--delete' else 'saved'} web user {user}")

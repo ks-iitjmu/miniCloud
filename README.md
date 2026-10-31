@@ -1,4 +1,4 @@
-# MiniCloud — a miniature multi-node cloud (Track A)
+# MiniCloud — a miniature multi-node cloud
 
 Bash + KVM/libvirt + a custom scheduler. One controller and two compute nodes run as nested KVM virtual machines on a single physical host.
 See [docs/architecture.md](docs/architecture.md) for the topology, networks and SSH trust model.

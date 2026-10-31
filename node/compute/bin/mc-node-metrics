@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Print this compute node's resource metrics as a single JSON object.
+# Called by the controller's scheduler over SSH.
+set -euo pipefail
+export LIBVIRT_DEFAULT_URI=qemu:///system
+
+# CPU utilisation: diff two /proc/stat samples taken 1 s apart
+cpu_sample() { awk '/^cpu /{idle=$5+$6; t=0; for(i=2;i<=NF;i++) t+=$i; print t, idle}' /proc/stat; }
+read -r t1 i1 < <(cpu_sample)
+sleep 1
+read -r t2 i2 < <(cpu_sample)
+cpu_util=$(awk -v dt=$((t2 - t1)) -v di=$((i2 - i1)) 'BEGIN{printf "%.1f", dt ? 100*(1-di/dt) : 0}')
+
+mem_total_mb=$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo)
+mem_avail_mb=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)
+read -r load1 _ </proc/loadavg
+cpus=$(nproc)
+disk_free_gb=$(df --output=avail -BG /var/lib/libvirt/images | tail -1 | tr -dc 0-9)
+
+# What has already been promised to guests (used for overcommit filters)
+guests=0 vcpus_alloc=0 mem_alloc_mb=0
+while read -r dom; do
+  [[ -n $dom ]] || continue
+  info=$(virsh dominfo "$dom")
+  guests=$((guests + 1))
+  vcpus_alloc=$((vcpus_alloc + $(awk '/^CPU\(s\):/{print $2}' <<<"$info")))
+  mem_alloc_mb=$((mem_alloc_mb + $(awk '/^Max memory:/{print int($3/1024)}' <<<"$info")))
+done < <(virsh list --name --state-running | grep '^guest-' || true)
+
+printf '{"node":"%s","cpus":%d,"cpu_util":%s,"load1":%s,"mem_total_mb":%d,"mem_avail_mb":%d,"disk_free_gb":%d,"guests":%d,"vcpus_alloc":%d,"mem_alloc_mb":%d}\n' \
+  "$(hostname)" "$cpus" "$cpu_util" "$load1" "$mem_total_mb" "$mem_avail_mb" \
+  "$disk_free_gb" "$guests" "$vcpus_alloc" "$mem_alloc_mb"

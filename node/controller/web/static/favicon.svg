@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- MiniCloud mark: a cloud of three nodes -->
+  <rect width="32" height="32" rx="7" fill="#232f3e"/>
+  <g fill="#ec7211">
+    <circle cx="10" cy="19" r="5.5"/>
+    <circle cx="15" cy="14" r="6.5"/>
+    <circle cx="21.5" cy="16.5" r="6"/>
+    <circle cx="23" cy="20.5" r="4"/>
+    <rect x="10" y="17" width="13" height="7.5"/>
+  </g>
+  <g fill="#232f3e">
+    <circle cx="11.5" cy="20.5" r="1.6"/>
+    <circle cx="16" cy="20.5" r="1.6"/>
+    <circle cx="20.5" cy="20.5" r="1.6"/>
+  </g>
+</svg>

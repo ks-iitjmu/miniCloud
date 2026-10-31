@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniCloud Console</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- sign-in -->
+  <div id="login" class="login hidden">
+    <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#ec7211"><circle cx="10" cy="19" r="5.5"/><circle cx="15" cy="14" r="6.5"/><circle cx="21.5" cy="16.5" r="6"/><circle cx="23" cy="20.5" r="4"/><rect x="10" y="17" width="13" height="7.5"/></g><g fill="#232f3e"><circle cx="11.5" cy="20.5" r="1.6"/><circle cx="16" cy="20.5" r="1.6"/><circle cx="20.5" cy="20.5" r="1.6"/></g></svg>MiniCloud</a>
+    <form id="login-form" autocomplete="on">
+      <h2>Sign in to the console</h2>
+      <p class="muted">Operator access to the MiniCloud control plane.</p>
+      <div id="login-error" class="alert error hidden"></div>
+      <label class="field"><span>Username</span><input type="text" name="username" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="foot">Failed sign-ins are recorded in the central security log and banned by fail2ban after 5 attempts.</p>
+  </div>
+
+  <!-- console -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <button id="menu-toggle" class="link" aria-label="Menu">☰</button>
+      <a class="brand" href="#/dashboard"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#ec7211"><circle cx="10" cy="19" r="5.5"/><circle cx="15" cy="14" r="6.5"/><circle cx="21.5" cy="16.5" r="6"/><circle cx="23" cy="20.5" r="4"/><rect x="10" y="17" width="13" height="7.5"/></g><g fill="#232f3e"><circle cx="11.5" cy="20.5" r="1.6"/><circle cx="16" cy="20.5" r="1.6"/><circle cx="20.5" cy="20.5" r="1.6"/></g></svg>MiniCloud</a>
+      <span class="services">Console</span>
+      <span class="spacer"></span>
+      <span class="pill" title="Management network">mc-mgmt · 10.10.0.0/24</span>
+      <button id="theme-toggle" class="link" title="Switch light / dark theme">Theme</button>
+      <span id="whoami"></span>
+      <button id="logout" class="link">Sign out</button>
+    </header>
+    <nav class="sidebar" id="sidebar">
+      <a href="#/dashboard" data-nav="dashboard">Dashboard</a>
+      <div class="group">Instances</div>
+      <a href="#/instances" data-nav="instances">Instances</a>
+      <a href="#/launch" data-nav="launch">Launch instance</a>
+      <a href="#/flavors" data-nav="flavors">Instance types</a>
+      <div class="group">Infrastructure</div>
+      <a href="#/nodes" data-nav="nodes">Compute nodes</a>
+      <a href="#/scheduler" data-nav="scheduler">Scheduler</a>
+      <div class="group">Network &amp; Security</div>
+      <a href="#/secgroups" data-nav="secgroups">Security groups</a>
+      <a href="#/security" data-nav="security">Security events</a>
+    </nav>
+    <main id="main"></main>
+  </div>
+  <div id="toast" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

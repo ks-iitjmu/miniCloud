@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Pin a guest's SSH host keys from its serial console log.
+#   mc-guest-hostkeys <name> [wait-seconds]
+# Guests print their host keys on the console during first boot (CirrOS early,
+# Ubuntu at the end of cloud-init). The console log is written by libvirt on
+# this node, an out-of-band channel the tenant network cannot spoof.
+set -euo pipefail
+export LIBVIRT_DEFAULT_URI=qemu:///system
+[[ $# -ge 1 ]] || { echo "usage: $0 <name> [wait-seconds]" >&2; exit 2; }
+dom="guest-$1" wait=${2:-0}
+console=/var/log/libvirt/qemu/$dom-console.log
+known_hosts=/var/lib/minicloud/guest_known_hosts
+
+ip=$(virsh domifaddr "$dom" --source lease 2>/dev/null | awk '/ipv4/{split($4,a,"/"); print a[1]; exit}' || true)
+[[ -n $ip ]] || { echo "no IP for $1" >&2; exit 1; }
+
+deadline=$((SECONDS + wait))
+while :; do
+  keys=$(sudo sed -n '/BEGIN SSH HOST KEY KEYS/,/END SSH HOST KEY KEYS/p' "$console" 2>/dev/null |
+    grep -oE '(ssh-[a-z0-9]+|ecdsa-sha2-[a-z0-9]+) [A-Za-z0-9+/=]+' || true)
+  [[ -n $keys ]] && break
+  ((SECONDS < deadline)) || { echo "host keys for $1 not on the console yet" >&2; exit 1; }
+  sleep 3
+done
+
+touch "$known_hosts"
+sed -i "/^$ip /d" "$known_hosts"   # tenant IPs are reused
+awk -v ip="$ip" '{print ip, $1, $2}' <<<"$keys" >>"$known_hosts"
+echo "$ip"

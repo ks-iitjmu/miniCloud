@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Print the last N lines of a guest's serial console log (like AWS "Get system log").
+#   mc-guest-console <name> [lines]
+set -euo pipefail
+[[ $# -ge 1 ]] || { echo "usage: $0 <name> [lines]" >&2; exit 2; }
+log=/var/log/libvirt/qemu/guest-$1-console.log
+sudo test -f "$log" || { echo "no console log for $1"; exit 1; }
+# strip terminal control sequences and carriage returns
+sudo tail -n "${2:-120}" "$log" | sed -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' -e 's/\r//g'

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# List guest VMs on this compute node, one JSON object per line.
+set -euo pipefail
+export LIBVIRT_DEFAULT_URI=qemu:///system
+
+virsh list --all --name | grep '^guest-' | while read -r dom; do
+  info=$(virsh dominfo "$dom")
+  state=$(awk -F': +' '/^State:/{print $2}' <<<"$info")
+  vcpus=$(awk '/^CPU\(s\):/{print $2}' <<<"$info")
+  ram_mb=$(awk '/^Max memory:/{print int($3/1024)}' <<<"$info")
+  ip=$(virsh domifaddr "$dom" --source lease 2>/dev/null | awk '/ipv4/{split($4,a,"/"); print a[1]; exit}' || true)   # none while stopped
+  printf '{"node":"%s","instance":"%s","state":"%s","vcpus":%d,"ram_mb":%d,"ip":"%s"}\n' \
+    "$(hostname)" "${dom#guest-}" "$state" "$vcpus" "$ram_mb" "${ip:-}"
+done

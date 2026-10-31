@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Boot a guest VM on this compute node and print it as JSON.
+#   mc-guest-create <name> <vcpus> <ram_mb> <disk_gb> [secgroup] [image]
+# images: cirros (tiny test VM) | ubuntu-web (Ubuntu 24.04 minimal + nginx)
+# The guest is attached to the tenant network with libvirt nwfilter
+# "mc-sg-<secgroup>" applied to its NIC; unknown groups are refused.
+set -euo pipefail
+export LIBVIRT_DEFAULT_URI=qemu:///system
+
+[[ $# -ge 4 ]] || { echo "usage: $0 <name> <vcpus> <ram_mb> <disk_gb> [secgroup] [image]" >&2; exit 2; }
+name=$1 vcpus=$2 ram_mb=$3 disk_gb=$4 secgroup=${5:-default} image=${6:-cirros}
+dom="guest-$name"
+guest_pub=$(cat /etc/minicloud/guest_key.pub)
+
+fail() { printf '{"ok":false,"node":"%s","error":"%s"}\n' "$(hostname)" "$1"; exit 1; }
+
+case $image in
+  cirros)     base=cirros-base.qcow2 ;;
+  ubuntu-web) base=ubuntu-web-base.qcow2 ;;
+  *)          fail "unknown image $image" ;;
+esac
+virsh dominfo "$dom" &>/dev/null && fail "instance $name already exists"
+virsh nwfilter-dumpxml "mc-sg-$secgroup" &>/dev/null || fail "unknown security group $secgroup"
+virsh vol-info --pool guests "$base" &>/dev/null || fail "image $image is not installed on $(hostname)"
+
+virsh vol-create-as guests "$dom.qcow2" "${disk_gb}G" --format qcow2 \
+  --backing-vol "$base" --backing-vol-format qcow2 >/dev/null ||
+  fail "could not create disk"
+
+net="network=mc-tenant,model=virtio,filterref=mc-sg-$secgroup"
+
+# NoCloud seed: the guest finds its configuration instantly (no metadata-server
+# hunt) and gets this node's guest key, so logins are key-based.
+seed=$(mktemp -d)
+trap 'rm -rf "$seed"' EXIT
+if [[ $image == cirros ]]; then
+  # CirrOS only parses JSON meta-data (JSON is also valid NoCloud YAML)
+  printf '{"instance-id": "%s", "local-hostname": "%s", "public-keys": ["%s"]}\n' \
+    "$dom" "$name" "$guest_pub" >"$seed/meta-data"
+  printf '#!/bin/sh\ntrue\n' >"$seed/user-data"
+else
+  printf '{"instance-id": "%s", "local-hostname": "%s"}\n' "$dom" "$name" >"$seed/meta-data"
+  cat >"$seed/user-data" <<EOF
+#cloud-config
+ssh_pwauth: false
+users:
+  - name: ubuntu
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys: ["$guest_pub"]
+package_update: true
+packages: [nginx]
+write_files:
+  - path: /var/www/html/index.html
+    content: |
+      <!doctype html><html><head><meta charset="utf-8"><title>$name</title></head>
+      <body style="font-family:sans-serif;max-width:40em;margin:4em auto">
+      <h1>$name is live on MiniCloud</h1>
+      <p>Served by nginx on an Ubuntu 24.04 guest on $(hostname). Upload your site to replace this page.</p>
+      </body></html>
+runcmd:
+  - [systemctl, enable, --now, nginx]
+EOF
+fi
+cloud-localds "$seed/seed.iso" "$seed/user-data" "$seed/meta-data"
+virsh vol-create-as guests "$dom-seed.iso" "$(stat -c %s "$seed/seed.iso")" --format raw >/dev/null &&
+  virsh vol-upload --pool guests "$dom-seed.iso" "$seed/seed.iso" ||
+  fail "could not create seed disk"
+
+if ! virt-install --name "$dom" \
+    --memory "$ram_mb" --vcpus "$vcpus" \
+    --osinfo linux2020 \
+    --disk "vol=guests/$dom.qcow2,bus=virtio" \
+    --disk "vol=guests/$dom-seed.iso,device=disk,bus=virtio,format=raw,readonly=on" \
+    --network "$net" \
+    --serial "pty,log.file=/var/log/libvirt/qemu/$dom-console.log,log.append=on" \
+    --graphics none --import --noautoconsole >/dev/null 2>/tmp/mc-guest-create.err; then
+  virsh vol-delete --pool guests "$dom.qcow2" &>/dev/null || true
+  virsh vol-delete --pool guests "$dom-seed.iso" &>/dev/null || true
+  fail "virt-install failed: $(tail -1 /tmp/mc-guest-create.err | tr -d '"')"
+fi
+
+# Wait for the DHCP lease so the caller learns the guest IP
+ip=""
+for _ in $(seq 1 60); do
+  ip=$(virsh domifaddr "$dom" --source lease 2>/dev/null | awk '/ipv4/{split($4,a,"/"); print a[1]; exit}' || true)
+  [[ -n $ip ]] && break
+  sleep 2
+done
+
+# Pin the guest's SSH host keys from its console log. CirrOS prints them within
+# seconds; Ubuntu only at the end of cloud-init (after nginx installs), so for
+# it pinning happens later, when someone first needs to log in.
+hostkey=pending
+if [[ -n $ip && $image == cirros ]] && mc-guest-hostkeys "$name" 60 >/dev/null 2>&1; then
+  hostkey=pinned
+fi
+
+printf '{"ok":true,"node":"%s","instance":"%s","domain":"%s","ip":"%s","vcpus":%d,"ram_mb":%d,"disk_gb":%d,"secgroup":"%s","image":"%s","hostkey":"%s"}\n' \
+  "$(hostname)" "$name" "$dom" "${ip:-pending}" "$vcpus" "$ram_mb" "$disk_gb" "$secgroup" "$image" "$hostkey"

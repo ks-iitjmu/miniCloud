@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""TCP relay used to publish websites.
+
+  mc-portproxy <rules.json> [--bind ADDR]
+
+rules.json maps a listening port to a target:
+  {"8101": {"host": "192.168.101.23", "port": 80, "instance": "blog"}}
+
+The file is re-read every 2 s, so publishing or unpublishing needs no restart.
+A userspace relay is used instead of DNAT because libvirt's NAT network
+rejects new inbound connections from its own firewall table.
+"""
+
+import asyncio
+import json
+import os
+import sys
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+async def pipe(reader, writer):
+    try:
+        while data := await reader.read(65536):
+            writer.write(data)
+            await writer.drain()
+    except (ConnectionError, asyncio.CancelledError):
+        pass
+    finally:
+        writer.close()
+
+
+class Relay:
+    def __init__(self, path, bind):
+        self.path, self.bind = path, bind
+        self.rules, self.servers, self.mtime = {}, {}, None
+
+    def load(self):
+        """New rules if the file changed since the last look, else None."""
+        try:
+            mtime = os.stat(self.path).st_mtime
+        except FileNotFoundError:
+            mtime = 0
+        if mtime == self.mtime:
+            return None
+        self.mtime = mtime
+        if not mtime:
+            return {}
+        try:
+            with open(self.path) as fh:
+                return {int(port): rule for port, rule in json.load(fh).items()}
+        except (OSError, ValueError) as e:
+            log(f"ignoring unreadable {self.path}: {e}")
+            return None
+
+    async def handle(self, port, reader, writer):
+        rule = self.rules.get(port)
+        if not rule:
+            writer.close()
+            return
+        try:
+            up_reader, up_writer = await asyncio.wait_for(
+                asyncio.open_connection(rule["host"], rule["port"]), 5)
+        except (OSError, asyncio.TimeoutError):
+            writer.close()
+            return
+        await asyncio.gather(pipe(reader, up_writer), pipe(up_reader, writer))
+
+    async def sync(self):
+        rules = self.load()
+        if rules is None:
+            return
+        self.rules = rules
+        for port in [p for p in self.servers if p not in rules]:
+            self.servers.pop(port).close()
+            log(f"closed :{port}")
+        for port, rule in rules.items():
+            if port in self.servers:
+                continue
+            try:
+                self.servers[port] = await asyncio.start_server(
+                    lambda r, w, p=port: self.handle(p, r, w), self.bind, port)
+                log(f"listening {self.bind}:{port} -> {rule['host']}:{rule['port']}")
+            except OSError as e:
+                log(f"cannot listen on :{port}: {e}")
+
+    async def run(self):
+        while True:
+            await self.sync()
+            await asyncio.sleep(2)
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0].startswith("-"):
+        sys.exit(__doc__)
+    bind = args[args.index("--bind") + 1] if "--bind" in args else "0.0.0.0"
+    asyncio.run(Relay(args[0], bind).run())
+
+
+if __name__ == "__main__":
+    main()

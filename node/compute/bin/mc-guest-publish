@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Publish a guest port on this compute node's management IP.
+
+  mc-guest-publish add <public-port> <instance> <guest-port>
+  mc-guest-publish remove <public-port>
+  mc-guest-publish remove-instance <instance>
+  mc-guest-publish sync          re-apply the firewall set from the rules file
+
+Rules live in /var/lib/minicloud/published.json, which mc-portproxy relays.
+The nftables set inet minicloud/published opens exactly these ports, and only
+to the operator host (whose relay faces the LAN).
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+RULES = "/var/lib/minicloud/published.json"
+
+
+def out(obj, code=0):
+    print(json.dumps(obj))
+    sys.exit(code)
+
+
+def load():
+    try:
+        with open(RULES) as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return {}
+
+
+def save(rules):
+    with open(RULES + ".tmp", "w") as fh:
+        json.dump(rules, fh, indent=2)
+    os.replace(RULES + ".tmp", RULES)
+    sync(rules)
+
+
+def sync(rules):
+    ports = ", ".join(sorted(rules, key=int))
+    script = "flush set inet minicloud published\n"
+    if ports:
+        script += f"add element inet minicloud published {{ {ports} }}\n"
+    subprocess.run(["sudo", "nft", "-f", "-"], input=script, text=True, check=True)
+
+
+def guest_ip(name):
+    r = subprocess.run(["virsh", "-c", "qemu:///system", "domifaddr", f"guest-{name}", "--source", "lease"],
+                       capture_output=True, text=True)
+    m = re.search(r"ipv4\s+(\d+\.\d+\.\d+\.\d+)/", r.stdout)
+    return m.group(1) if m else None
+
+
+def main():
+    a = sys.argv[1:]
+    rules = load()
+    if a[:1] == ["add"] and len(a) == 4 and a[1].isdigit() and a[3].isdigit():
+        port, name, gport = a[1], a[2], int(a[3])
+        ip = guest_ip(name)
+        if not ip:
+            out({"ok": False, "error": f"instance {name} has no IP (is it running?)"}, 1)
+        rules[port] = {"instance": name, "host": ip, "port": gport}
+        save(rules)
+        out({"ok": True, "port": int(port), "target": f"{ip}:{gport}"})
+    elif a[:1] == ["remove"] and len(a) == 2:
+        rules.pop(a[1], None)
+        save(rules)
+        out({"ok": True})
+    elif a[:1] == ["remove-instance"] and len(a) == 2:
+        save({p: r for p, r in rules.items() if r["instance"] != a[1]})
+        out({"ok": True})
+    elif a == ["sync"]:
+        sync(rules)
+        out({"ok": True, "ports": sorted(rules, key=int)})
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

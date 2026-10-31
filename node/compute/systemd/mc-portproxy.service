@@ -1,0 +1,17 @@
+[Unit]
+Description=MiniCloud website port relay (management IP -> guests)
+After=network-online.target libvirtd.service
+Wants=network-online.target
+
+[Service]
+User=cloudadmin
+EnvironmentFile=/etc/minicloud/node.env
+ExecStart=/usr/bin/python3 /opt/minicloud/common/bin/mc-portproxy /var/lib/minicloud/published.json --bind ${NODE_IP}
+Restart=on-failure
+RestartSec=2
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

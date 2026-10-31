@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Replace a website guest's /var/www/html with a tar archive read from stdin.
+#   tar -C mysite -c . | mc-guest-upload <name>
+# Waits (up to 5 min) for the guest's first boot to finish, which is when
+# cloud-init has installed nginx and printed the host keys we pin.
+set -euo pipefail
+export LIBVIRT_DEFAULT_URI=qemu:///system
+[[ $# -eq 1 ]] || { echo "usage: tar -c ... | $0 <name>" >&2; exit 2; }
+dom="guest-$1"
+
+fail() { printf '{"ok":false,"error":"%s"}\n' "$1"; exit 1; }
+virsh dominfo "$dom" &>/dev/null || fail "no such instance $1"
+[[ $(virsh vol-dumpxml --pool guests "$dom.qcow2") == *ubuntu-web-base* ]] ||
+  fail "$1 is not a website instance (launch it with --image ubuntu-web)"
+
+ip=$(mc-guest-hostkeys "$1" 300 2>/dev/null </dev/null) || fail "$1 has not finished its first boot yet"
+ssh -i /etc/minicloud/guest_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile=/var/lib/minicloud/guest_known_hosts -o LogLevel=ERROR "ubuntu@$ip" \
+  'sudo find /var/www/html -mindepth 1 -delete &&
+   sudo tar -x --no-same-owner --no-same-permissions -C /var/www/html &&
+   sudo chmod -R a+rX /var/www/html &&
+   echo "$(sudo find /var/www/html -type f | wc -l) files"' |
+  { read -r count _; printf '{"ok":true,"instance":"%s","ip":"%s","files":%d}\n' "$1" "$ip" "${count:-0}"; }

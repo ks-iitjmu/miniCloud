@@ -34,7 +34,8 @@ docs/logs/                   captured scheduler and security logs for the report
 host/ssh.sh <node>           SSH into a node (pinned host keys)
 host/99-teardown.sh          destroy everything (--purge also drops base image)
 docs/                        architecture notes + diagram (architecture-diagram.png),
-                             console screenshots, demo-runsheet.md, logs/
+                             console screenshots, demo-runsheet.md, logs/,
+                             MiniCloud-report.pdf (the submitted report)
 ```
 
 Generated, git-ignored: `keys/` (all private keys) and `.state/` (seeds, ssh_config, images).

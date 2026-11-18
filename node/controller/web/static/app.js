@@ -1,7 +1,3 @@
-/* MiniCloud console — single-page app over the controller's JSON API.
-   No framework: hash routing, template strings (every value escaped), and a
-   per-page refresh timer. Inline styles are avoided because the server's
-   Content-Security-Policy forbids them; widths are applied via the CSSOM. */
 "use strict";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -11,7 +7,6 @@ let csrf = null;
 let refreshTimer = null;
 let flavorsCache = null;
 
-// ------------------------------------------------------------------ helpers
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -100,7 +95,6 @@ function every(ms, fn) {
   refreshTimer = setInterval(() => { if (!document.hidden) fn().catch(() => {}); }, ms);
 }
 
-// Per-node scheduler table, used by the launch preview and decision history
 function placementTable(nodes, chosen) {
   const rows = nodes.map(e => {
     const m = e.metrics || {};
@@ -115,7 +109,6 @@ function placementTable(nodes, chosen) {
   return `<div class="table-wrap"><table><thead><tr><th>Node</th><th>Metrics at decision time</th><th>Filters</th><th>Weighted score</th><th class="num">Score</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-// ------------------------------------------------------------------- pages
 const pages = {};
 
 pages.dashboard = async () => {
@@ -163,7 +156,6 @@ pages.dashboard = async () => {
   applyWidths();
 };
 
-// ----------------------------------------------------------------- instances
 let selectedInstance = null;
 let instanceTab = "details";
 
@@ -256,7 +248,6 @@ async function instanceAction(name, act) {
   if (location.hash.startsWith("#/instances")) pages.instances();
 }
 
-// -------------------------------------------------------------------- launch
 pages.launch = async () => {
   const [fl, groups, cfg, nodes, imgs] = await Promise.all([flavors(), api("GET", "/api/secgroups"), api("GET", "/api/config"), api("GET", "/api/nodes"), api("GET", "/api/images")]);
   const imgOptions = Object.entries(imgs).map(([n, i]) => `<option value="${esc(n)}">${esc(n)} — ${esc(i.description)}</option>`).join("");
@@ -309,7 +300,6 @@ pages.launch = async () => {
     c.classList.add("selected"); $("input", c).checked = true; summary();
   }));
   ["#l-name", "#l-sg", "#l-strategy", "#l-host"].forEach(s => $(s).addEventListener("input", summary));
-  // A website image needs a bigger flavor and the "web" security group: preselect both
   $("#l-image").addEventListener("input", () => {
     const img = imgs[$("#l-image").value];
     $("#l-image-hint").textContent = `Needs at least ${img.min_ram_mb} MB RAM and ${img.min_disk_gb} GB disk.`;
@@ -351,7 +341,6 @@ pages.launch = async () => {
   $("#l-launch").addEventListener("click", () => run(false));
 };
 
-// --------------------------------------------------------------------- nodes
 pages.nodes = async () => {
   const fl = await flavors();
   const flavor = $("#n-flavor")?.value || "small";
@@ -379,7 +368,6 @@ pages.nodes = async () => {
   $("#n-strategy").addEventListener("change", () => pages.nodes());
 };
 
-// ----------------------------------------------------------------- scheduler
 let openDecision = null;
 pages.scheduler = async () => {
   const [cfg, decisions] = await Promise.all([api("GET", "/api/config"), api("GET", "/api/decisions?limit=15")]);
@@ -410,7 +398,6 @@ pages.scheduler = async () => {
   }));
 };
 
-// ---------------------------------------------------------------- secgroups
 pages.secgroups = async () => {
   const groups = await api("GET", "/api/secgroups");
   const cards = groups.map(g => panel(esc(g.name), `<table><thead><tr><th>Direction</th><th>Protocol / port</th><th>Source</th></tr></thead><tbody>
@@ -424,7 +411,6 @@ pages.secgroups = async () => {
     `<div class="grid cols-3">${cards}</div>`;
 };
 
-// ----------------------------------------------------------------- security
 let secFilter = "all";
 const SEC_TYPES = { "ssh-fail": "SSH failure", ban: "fail2ban", firewall: "Firewall drop", audit: "Audit", resource: "Resource", web: "Web console", login: "SSH login" };
 pages.security = async () => {
@@ -456,7 +442,6 @@ pages.security = async () => {
   }));
 };
 
-// ------------------------------------------------------------------ flavors
 pages.flavors = async () => {
   const fl = await flavors();
   const rows = Object.entries(fl).map(([n, f]) => `<tr><td><b>${esc(n)}</b></td><td class="num">${f.vcpus}</td><td class="num">${f.ram_mb}</td><td class="num">${f.disk_gb}</td></tr>`).join("");
@@ -464,7 +449,6 @@ pages.flavors = async () => {
     panel("Instance types", `<table><thead><tr><th>Name</th><th class="num">vCPUs</th><th class="num">Memory (MB)</th><th class="num">Disk (GB)</th></tr></thead><tbody>${rows}</tbody></table>`, { flush: true, count: Object.keys(fl).length });
 };
 
-// ------------------------------------------------------------------- router
 const REFRESH = { dashboard: 10000, instances: 10000, nodes: 8000, security: 10000 };
 
 async function route() {
@@ -482,7 +466,6 @@ async function route() {
   }
 }
 
-// --------------------------------------------------------------------- auth
 function showLogin() {
   clearInterval(refreshTimer);
   csrf = null;
@@ -514,7 +497,7 @@ $("#login-form").addEventListener("submit", async ev => {
 });
 
 $("#logout").addEventListener("click", async () => {
-  try { await api("POST", "/api/logout"); } catch (_) { /* already signed out */ }
+  try { await api("POST", "/api/logout"); } catch (_) {}
   showLogin();
 });
 
@@ -524,9 +507,9 @@ $("#theme-toggle").addEventListener("click", () => {
     ? document.documentElement.dataset.theme === "dark"
     : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("mc-theme", document.documentElement.dataset.theme); } catch (_) { /* storage blocked */ }
+  try { localStorage.setItem("mc-theme", document.documentElement.dataset.theme); } catch (_) {}
 });
-try { const t = localStorage.getItem("mc-theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) { /* storage blocked */ }
+try { const t = localStorage.getItem("mc-theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
 
 document.addEventListener("click", () => $$(".dropdown-menu").forEach(m => m.classList.add("hidden")));
 window.addEventListener("hashchange", route);

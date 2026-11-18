@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Resource-exhaustion monitor. Run every 30 s by mc-resource-monitor.timer.
-# Logs RESOURCE_ALERT when a metric crosses its threshold and RESOURCE_OK when
-# it recovers (edge-triggered, so a long incident produces two lines, not hundreds).
 set -euo pipefail
 source /etc/minicloud/monitor.conf
 STATE_DIR=/run/minicloud-monitor
@@ -9,7 +6,6 @@ mkdir -p "$STATE_DIR"
 
 emit() { logger -t minicloud-monitor -p "daemon.$1" -- "$2"; }
 
-# check <metric> <bad:0|1> <detail>
 check() {
   local flag="$STATE_DIR/$1"
   if [[ $2 == 1 && ! -e $flag ]]; then

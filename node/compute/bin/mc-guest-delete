@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Destroy a guest VM and its disk on this compute node.   mc-guest-delete <name>
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 [[ $# -eq 1 ]] || { echo "usage: $0 <name>" >&2; exit 2; }
 dom="guest-$1"
 
 virsh dominfo "$dom" &>/dev/null || { printf '{"ok":false,"error":"no such instance %s"}\n' "$1"; exit 1; }
-ip=$(virsh domifaddr "$dom" --source lease 2>/dev/null | awk '/ipv4/{split($4,a,"/"); print a[1]; exit}' || true)   # none while stopped
+ip=$(virsh domifaddr "$dom" --source lease 2>/dev/null | awk '/ipv4/{split($4,a,"/"); print a[1]; exit}' || true)
 [[ -n $ip ]] && sed -i "/^$ip /d" /var/lib/minicloud/guest_known_hosts 2>/dev/null || true
 virsh destroy "$dom" &>/dev/null || true
 virsh undefine "$dom" >/dev/null
 virsh vol-delete --pool guests "$dom.qcow2" &>/dev/null || true
 virsh vol-delete --pool guests "$dom-seed.iso" &>/dev/null || true
-mc-guest-publish remove-instance "$1" >/dev/null   # close its website ports
+mc-guest-publish remove-instance "$1" >/dev/null
 printf '{"ok":true,"node":"%s","deleted":"%s"}\n' "$(hostname)" "$1"

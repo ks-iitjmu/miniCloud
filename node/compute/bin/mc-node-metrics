@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# Print this compute node's resource metrics as a single JSON object.
-# Called by the controller's scheduler over SSH.
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 
-# CPU utilisation: diff two /proc/stat samples taken 1 s apart
 cpu_sample() { awk '/^cpu /{idle=$5+$6; t=0; for(i=2;i<=NF;i++) t+=$i; print t, idle}' /proc/stat; }
 read -r t1 i1 < <(cpu_sample)
 sleep 1
@@ -17,7 +14,6 @@ read -r load1 _ </proc/loadavg
 cpus=$(nproc)
 disk_free_gb=$(df --output=avail -BG /var/lib/libvirt/images | tail -1 | tr -dc 0-9)
 
-# What has already been promised to guests (used for overcommit filters)
 guests=0 vcpus_alloc=0 mem_alloc_mb=0
 while read -r dom; do
   [[ -n $dom ]] || continue

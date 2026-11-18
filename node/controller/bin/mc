@@ -1,20 +1,4 @@
 #!/usr/bin/env python3
-"""mc — MiniCloud command-line client (runs on the controller).
-
-  mc nodes   [--flavor F] [--strategy S]       live metrics, filter result and score per node
-  mc launch  NAME [--flavor F] [--image I] [--secgroup G] [--strategy spread|pack] [--host N] [--dry-run]
-  mc delete  NAME
-  mc start|stop|reboot NAME
-  mc console NAME [--lines N]                   guest serial console log
-  mc publish NAME [--port 80]                   make a website reachable from the LAN
-  mc unpublish NAME
-  mc show NAME [--json]
-  mc images
-  mc list                                       instances known to the controller
-  mc flavors
-  mc secgroups                                  security groups and their inbound rules
-"""
-
 import argparse
 import json
 import os
@@ -47,7 +31,6 @@ def cmd_nodes(args, cfg, flavors):
 
 
 def cmd_launch(args, cfg, flavors):
-    # the scheduler itself prints its reasoning through the log handler
     r = cloud.launch(cfg, flavors, args.name, args.flavor, args.secgroup,
                      args.strategy, args.host, args.dry_run, args.image)
     if r["instance"] and args.image == "ubuntu-web":

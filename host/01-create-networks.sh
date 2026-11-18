@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Phase 1: create the management network (libvirt NAT bridge) and storage pool.
 source "$(dirname "$0")/../lib/common.sh"
 require_cmd virsh
 
 mkdir -p "$STATE_DIR"
 
-# ---- Management network -------------------------------------------------------
 if virsh net-info "$MGMT_NET_NAME" &>/dev/null; then
   ok "network $MGMT_NET_NAME already exists"
 else
@@ -15,7 +13,7 @@ else
     echo "<network>"
     echo "  <name>$MGMT_NET_NAME</name>"
     echo "  <bridge name='$MGMT_BRIDGE' stp='on' delay='0'/>"
-    echo "  <forward mode='nat'/>"          # nodes reach the internet for apt only
+    echo "  <forward mode='nat'/>"
     echo "  <domain name='$CLUSTER_DOMAIN' localOnly='yes'/>"
     echo "  <dns>"
     for entry in "${NODES[@]}"; do
@@ -23,7 +21,6 @@ else
       echo "    <host ip='$NODE_IP'><hostname>$NODE_NAME</hostname></host>"
     done
     echo "  </dns>"
-    # No <dhcp>: every node gets a static address from cloud-init
     echo "  <ip address='$MGMT_GATEWAY' prefix='$MGMT_PREFIX_LEN'/>"
     echo "</network>"
   } >"$xml"
@@ -32,7 +29,6 @@ else
 fi
 [[ $(virsh net-info "$MGMT_NET_NAME") =~ Active:\ +yes ]] || virsh net-start "$MGMT_NET_NAME"
 
-# ---- Storage pool --------------------------------------------------------------
 if virsh pool-info "$LIBVIRT_POOL" &>/dev/null; then
   ok "storage pool $LIBVIRT_POOL already exists"
 else
@@ -43,8 +39,6 @@ else
 fi
 [[ $(virsh pool-info "$LIBVIRT_POOL") =~ State:\ +running ]] || virsh pool-start "$LIBVIRT_POOL"
 
-# ---- Docker coexistence ------------------------------------------------------------
-# Docker sets the iptables FORWARD policy to DROP, which silently kills libvirt NAT.
 "$MC_ROOT/host/fix-docker-forward.sh"
 
 ok "Networking ready:"

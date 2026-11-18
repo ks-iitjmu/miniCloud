@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Replace a website guest's /var/www/html with a tar archive read from stdin.
-#   tar -C mysite -c . | mc-guest-upload <name>
-# Waits (up to 5 min) for the guest's first boot to finish, which is when
-# cloud-init has installed nginx and printed the host keys we pin.
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 [[ $# -eq 1 ]] || { echo "usage: tar -c ... | $0 <name>" >&2; exit 2; }

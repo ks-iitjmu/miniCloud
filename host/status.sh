@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Show the state of the MiniCloud infrastructure from the host's point of view.
 source "$(dirname "$0")/../lib/common.sh"
 
 echo "== Networks";  virsh net-list --all | grep -E "Name|$MGMT_NET_NAME" || true

@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Boot a guest VM on this compute node and print it as JSON.
-#   mc-guest-create <name> <vcpus> <ram_mb> <disk_gb> [secgroup] [image]
-# images: cirros (tiny test VM) | ubuntu-web (Ubuntu 24.04 minimal + nginx)
-# The guest is attached to the tenant network with libvirt nwfilter
-# "mc-sg-<secgroup>" applied to its NIC; unknown groups are refused.
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 
@@ -29,12 +24,9 @@ virsh vol-create-as guests "$dom.qcow2" "${disk_gb}G" --format qcow2 \
 
 net="network=mc-tenant,model=virtio,filterref=mc-sg-$secgroup"
 
-# NoCloud seed: the guest finds its configuration instantly (no metadata-server
-# hunt) and gets this node's guest key, so logins are key-based.
 seed=$(mktemp -d)
 trap 'rm -rf "$seed"' EXIT
 if [[ $image == cirros ]]; then
-  # CirrOS only parses JSON meta-data (JSON is also valid NoCloud YAML)
   printf '{"instance-id": "%s", "local-hostname": "%s", "public-keys": ["%s"]}\n' \
     "$dom" "$name" "$guest_pub" >"$seed/meta-data"
   printf '#!/bin/sh\ntrue\n' >"$seed/user-data"
@@ -80,7 +72,6 @@ if ! virt-install --name "$dom" \
   fail "virt-install failed: $(tail -1 /tmp/mc-guest-create.err | tr -d '"')"
 fi
 
-# Wait for the DHCP lease so the caller learns the guest IP
 ip=""
 for _ in $(seq 1 60); do
   ip=$(virsh domifaddr "$dom" --source lease 2>/dev/null | awk '/ipv4/{split($4,a,"/"); print a[1]; exit}' || true)
@@ -88,9 +79,6 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
-# Pin the guest's SSH host keys from its console log. CirrOS prints them within
-# seconds; Ubuntu only at the end of cloud-init (after nginx installs), so for
-# it pinning happens later, when someone first needs to log in.
 hostkey=pending
 if [[ -n $ip && $image == cirros ]] && mc-guest-hostkeys "$name" 60 >/dev/null 2>&1; then
   hostkey=pinned

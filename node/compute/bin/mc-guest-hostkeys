@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Pin a guest's SSH host keys from its serial console log.
-#   mc-guest-hostkeys <name> [wait-seconds]
-# Guests print their host keys on the console during first boot (CirrOS early,
-# Ubuntu at the end of cloud-init). The console log is written by libvirt on
-# this node, an out-of-band channel the tenant network cannot spoof.
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 [[ $# -ge 1 ]] || { echo "usage: $0 <name> [wait-seconds]" >&2; exit 2; }
@@ -24,6 +19,6 @@ while :; do
 done
 
 touch "$known_hosts"
-sed -i "/^$ip /d" "$known_hosts"   # tenant IPs are reused
+sed -i "/^$ip /d" "$known_hosts"
 awk -v ip="$ip" '{print ip, $1, $2}' <<<"$keys" >>"$known_hosts"
 echo "$ip"

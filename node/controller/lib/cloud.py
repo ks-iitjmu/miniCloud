@@ -1,10 +1,3 @@
-"""MiniCloud control-plane operations, shared by the `mc` CLI and the web console.
-
-Everything that touches a compute node goes through SSH to the agent commands
-in node/compute/bin. All user-supplied names are validated here, because they
-end up in remote shell commands.
-"""
-
 import fcntl
 import json
 import os
@@ -18,7 +11,7 @@ STATE_DIR = "/var/lib/minicloud"
 DB_FILE = f"{STATE_DIR}/instances.json"
 LOCK_FILE = f"{STATE_DIR}/scheduler.lock"
 SECURITY_LOG = "/var/log/minicloud/security.log"
-PUBLIC_HOST_FILE = f"{STATE_DIR}/public_host"   # operator laptop's LAN IP, written by host/sites-proxy.sh
+PUBLIC_HOST_FILE = f"{STATE_DIR}/public_host"
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 POWER_ACTIONS = ("start", "stop", "reboot")
 
@@ -76,7 +69,6 @@ def save_db(db):
 
 
 def agent(node, command, timeout=60):
-    """Run an agent command on a compute node and parse its last JSON line."""
     r = scheduler.ssh(node, command, timeout)
     try:
         return json.loads(r.stdout.strip().splitlines()[-1])
@@ -84,10 +76,7 @@ def agent(node, command, timeout=60):
         return {"ok": False, "error": r.stderr.strip() or "no output from node"}
 
 
-# ------------------------------------------------------------------- read views
-
 def node_view(cfg, flavors, flavor_name="small", strategy=None):
-    """Live metrics per compute node plus what the scheduler would do with them."""
     flavor = flavors[flavor_name]
     strategy = strategy or cfg["scheduler"]["strategy"]
     view = []
@@ -144,11 +133,8 @@ def decisions(cfg, limit=20):
     return [json.loads(line) for line in reversed(lines)]
 
 
-# ---------------------------------------------------------------------- actions
-
 def launch(cfg, flavors, name, flavor_name="small", secgroup="default",
            strategy=None, host=None, dry_run=False, image="cirros"):
-    """Schedule and boot an instance. Returns {"decision": ..., "instance": ...}."""
     check_name("instance name", name)
     check_name("security group", secgroup)
     if flavor_name not in flavors:
@@ -163,8 +149,6 @@ def launch(cfg, flavors, name, flavor_name="small", secgroup="default",
         raise CloudError(f"image {image} needs at least {img['min_ram_mb']} MB RAM and "
                          f"{img['min_disk_gb']} GB disk; try --flavor site")
 
-    # One placement at a time: otherwise two concurrent requests could both
-    # see the same free RAM and overbook a node.
     with open(LOCK_FILE, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if name in load_db():
@@ -211,7 +195,6 @@ def delete(cfg, name):
         fcntl.flock(lock, fcntl.LOCK_EX)
         node = _node_of(name)
         result = agent(node, f"mc-guest-delete {name}")
-        # Keep the record unless the VM is really gone, so nothing is orphaned
         if not result.get("ok") and "no such instance" not in result.get("error", ""):
             raise CloudError(f"delete failed on {node}: {result.get('error')}")
         db = load_db()
@@ -238,17 +221,13 @@ def console_log(name, lines=120):
     return r.stdout
 
 
-# --------------------------------------------------------------------- websites
-
 def _port_range(node):
-    """computeN publishes on 8N01..8N(SITE_PORTS_PER_NODE)."""
     n = int(node.removeprefix("compute"))
     per_node = int(node_env().get("SITE_PORTS_PER_NODE", 10))
     return range(8000 + 100 * n + 1, 8000 + 100 * n + 1 + per_node)
 
 
 def publish(cfg, name, guest_port=80):
-    """Expose a guest port through the compute node and the operator's LAN relay."""
     guest_port = int(guest_port)
     if not 1 <= guest_port <= 65535:
         raise CloudError(f"invalid port {guest_port}")
@@ -297,8 +276,6 @@ def show(name):
     inst = next(i for i in list_instances() if i["name"] == name)
     return inst
 
-
-# --------------------------------------------------------------------- security
 
 _FIREWALL_RE = re.compile(r"(MC-[A-Z-]+): .*SRC=(\S+) DST=(\S+) .*?PROTO=(\S+)(?: .*?DPT=(\d+))?")
 

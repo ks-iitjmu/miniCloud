@@ -1,20 +1,10 @@
 #!/usr/bin/env python3
-"""TCP relay used to publish websites.
-
-  mc-portproxy <rules.json> [--bind ADDR]
-
-rules.json maps a listening port to a target:
-  {"8101": {"host": "192.168.101.23", "port": 80, "instance": "blog"}}
-
-The file is re-read every 2 s, so publishing or unpublishing needs no restart.
-A userspace relay is used instead of DNAT because libvirt's NAT network
-rejects new inbound connections from its own firewall table.
-"""
-
 import asyncio
 import json
 import os
 import sys
+
+USAGE = "usage: mc-portproxy <rules.json> [--bind ADDR]"
 
 
 def log(msg):
@@ -38,7 +28,6 @@ class Relay:
         self.rules, self.servers, self.mtime = {}, {}, None
 
     def load(self):
-        """New rules if the file changed since the last look, else None."""
         try:
             mtime = os.stat(self.path).st_mtime
         except FileNotFoundError:
@@ -95,7 +84,7 @@ class Relay:
 def main():
     args = sys.argv[1:]
     if not args or args[0].startswith("-"):
-        sys.exit(__doc__)
+        sys.exit(USAGE)
     bind = args[args.index("--bind") + 1] if "--bind" in args else "0.0.0.0"
     asyncio.run(Relay(args[0], bind).run())
 

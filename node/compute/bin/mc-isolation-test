@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Probe guest isolation from this compute node (the guests' gateway).
-#   mc-isolation-test <ip-of-guest-in-default> <ip-of-2nd-guest> <ip-of-guest-in-locked>
-# Commands "inside" a guest run over SSH with the node's guest key, which
-# mc-guest-create injects into every guest.
 set -uo pipefail
 [[ $# -eq 3 ]] || { echo "usage: $0 <default-guest-ip> <second-guest-ip> <locked-guest-ip>" >&2; exit 2; }
 A=$1 B=$2 L=$3
@@ -10,17 +6,15 @@ source /etc/minicloud/node.env
 GW=${TENANT_PREFIX}.1
 
 in_a() {
-  # Host keys were pinned from the guest's console log by mc-guest-create
   ssh -i /etc/minicloud/guest_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
     -o UserKnownHostsFile=/var/lib/minicloud/guest_known_hosts \
     -o ConnectTimeout=5 -o LogLevel=ERROR "cirros@$A" "$@"
 }
 
-# wait for the guest's sshd (CirrOS needs ~20-30 s after getting its IP)
 for _ in $(seq 1 30); do in_a true 2>/dev/null && break; sleep 2; done
 
 pass=0 fail=0
-probe() {   # probe <expected REACHABLE|BLOCKED> <description> <command...>
+probe() {
   local want=$1 desc=$2; shift 2
   local got=BLOCKED
   "$@" >/dev/null 2>&1 && got=REACHABLE

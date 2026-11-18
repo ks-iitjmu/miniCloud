@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# MiniCloud security console (controller). Reads the central security log
-# that every node feeds via rsyslog.
-#   mc-security report [--since ISO-TIME]   summary of incidents by type and source
-#   mc-security tail [N]       last N security events (default 30)
-#   mc-security follow         live stream
-#   mc-security bans           fail2ban status on every node
-#   mc-security unban <ip>     lift a ban everywhere
 set -euo pipefail
 source /etc/minicloud/node.env
 LOG=/var/log/minicloud/security.log
 NODES=("controller" $COMPUTE_NODES)
+
+usage() {
+  echo "usage: $0 {report [--since TIME]|tail [N]|follow|bans|unban <ip>}"
+  exit 2
+}
 
 on_node() {   # run a command locally on the controller, over SSH elsewhere
   local node=$1; shift
@@ -19,7 +17,6 @@ on_node() {   # run a command locally on the controller, over SSH elsewhere
 section() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 
 report() {
-  # Lines start with an RFC 3339 timestamp, so a string compare filters by time
   local since=${1:-} events
   events=$(awk -v s="$since" '$1 >= s' "$LOG")
   [[ -n $events ]] || { echo "no security events recorded${since:+ since $since}"; return; }
@@ -69,5 +66,5 @@ case ${1:-report} in
   follow) tail -F "$LOG" ;;
   bans)   bans ;;
   unban)  [[ -n ${2:-} ]] || { echo "usage: $0 unban <ip>" >&2; exit 2; }; unban "$2" ;;
-  *)      sed -n '2,9p' "$0"; exit 2 ;;
+  *)      usage ;;
 esac

@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
-# Shared helpers for MiniCloud host-side scripts. Source, don't execute.
 set -euo pipefail
 
 MC_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=../config/cluster.conf
 source "$MC_ROOT/config/cluster.conf"
 
-STATE_DIR="$MC_ROOT/.state"          # generated artefacts (seeds, ssh_config, images)
-KEY_DIR="$MC_ROOT/keys"              # all key material, never committed
+STATE_DIR="$MC_ROOT/.state"
+KEY_DIR="$MC_ROOT/keys"
 SSH_CONFIG="$STATE_DIR/ssh_config"
 export LIBVIRT_DEFAULT_URI="qemu:///system"
 
-# Freshly added to the libvirt group but this shell predates it? Re-run the
-# calling script under `sg libvirt` instead of forcing a logout.
 if ! id -nG | grep -qw libvirt && getent group libvirt | cut -d: -f4 | tr ',' '\n' | grep -qx "$USER"; then
   exec sg libvirt -c "$(printf '%q ' "$0" "$@")"
 fi
@@ -29,11 +25,9 @@ require_cmd() {
   done
 }
 
-# Parse one NODES entry into NODE_* variables.
 load_node() {
   IFS=: read -r NODE_NAME NODE_ROLE NODE_IP NODE_VCPUS NODE_RAM_MB NODE_DISK_GB <<<"$1"
   NODE_DOMAIN="${CLUSTER_PREFIX}-${NODE_NAME}"
-  # Deterministic MAC derived from the last IP octet, e.g. 10.10.0.11 -> 52:54:00:10:00:0b
   NODE_MAC=$(printf '52:54:00:10:00:%02x' "${NODE_IP##*.}")
 }
 

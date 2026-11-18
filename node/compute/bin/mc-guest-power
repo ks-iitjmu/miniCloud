@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Start, stop or reboot a guest on this compute node.   mc-guest-power <name> start|stop|reboot
-# stop = ACPI shutdown, forced off after 15 s if the guest ignores it.
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 [[ $# -eq 2 ]] || { echo "usage: $0 <name> start|stop|reboot" >&2; exit 2; }

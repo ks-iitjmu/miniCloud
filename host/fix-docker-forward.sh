@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Docker installs an iptables FORWARD chain with policy DROP. Packets from the
-# libvirt management bridge are dropped there even though libvirt allows them.
-# Punch a hole via Docker's documented DOCKER-USER chain. Idempotent; not
-# persistent across reboots, so re-run after a host restart.
 source "$(dirname "$0")/../lib/common.sh"
 
 if ! sudo -n true 2>/dev/null && [[ ! -t 0 ]]; then

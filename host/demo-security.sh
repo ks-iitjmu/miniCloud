@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# End-to-end security demonstration, run from the operator host.
-#   1. SSH policy          password logins refused, keys only
-#   2. Management plane    nodes cannot SSH to each other (nftables)
-#   3. Security groups     guest isolation matrix (nwfilter + port isolation + nftables)
-#   4. Brute force         fail2ban bans the attacker; scheduler drops the node
-#   5. Audit               tampering with /etc/passwd is recorded
-#   6. Resource exhaustion monitor raises an alert
-#   7. Central report      everything above, as seen in the controller's security log
-# Transcript saved to docs/logs/. NO_PAUSE=1 runs straight through.
 source "$(dirname "$0")/../lib/common.sh"
 set +e
 

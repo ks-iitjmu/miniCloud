@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- MiniCloud mark: a cloud of three nodes -->
   <rect width="32" height="32" rx="7" fill="#232f3e"/>
   <g fill="#ec7211">
     <circle cx="10" cy="19" r="5.5"/>

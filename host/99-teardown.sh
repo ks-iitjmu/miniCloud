@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Destroy all MiniCloud VMs, disks and the management network.
-# Keeps keys/ and the downloaded base image so a rebuild is fast.
-#   --yes    skip confirmation
-#   --purge  also delete the storage pool and base image
 source "$(dirname "$0")/../lib/common.sh"
 
 yes=0 purge=0

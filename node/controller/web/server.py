@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""MiniCloud web console: JSON API + static single-page app (stdlib only).
-
-Security model
-  * Listens on the controller's management IP; nftables lets only the
-    operator host reach port 8080.
-  * Users live in /var/lib/minicloud/web_users.json with PBKDF2-SHA256 hashes
-    (create/change with `mc-web-passwd`).
-  * Session cookie: random 256-bit token, HttpOnly, SameSite=Strict, 8 h.
-  * Every state-changing request must carry the session's CSRF token in the
-    X-CSRF-Token header.
-  * Logins and actions go to syslog as "minicloud-web", which feeds the
-    central security log and a fail2ban jail.
-"""
-
 import hashlib
 import hmac
 import json
@@ -48,9 +34,9 @@ SECURITY_HEADERS = {
 }
 
 syslog.openlog("minicloud-web", syslog.LOG_PID, syslog.LOG_AUTH)
-sessions = {}            # token -> {"user", "csrf", "expires"}
+sessions = {}
 sessions_lock = threading.Lock()
-metrics_cache = {}       # (flavor, strategy) -> (timestamp, view); node metrics cost ~1.6 s
+metrics_cache = {}
 metrics_lock = threading.Lock()
 
 
@@ -65,7 +51,7 @@ def verify_password(user, password):
     except FileNotFoundError:
         return False
     if not rec:
-        hashlib.pbkdf2_hmac("sha256", b"x", b"x" * 16, 200_000)   # same cost for unknown users
+        hashlib.pbkdf2_hmac("sha256", b"x", b"x" * 16, 200_000)
         return False
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(rec["salt"]), rec["iterations"])
     return hmac.compare_digest(digest.hex(), rec["hash"])
@@ -87,8 +73,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "MiniCloud"
     sys_version = ""
 
-    # ------------------------------------------------------------ plumbing
-    def log_message(self, fmt, *args):   # keep the journal readable
+    def log_message(self, fmt, *args):
         pass
 
     def client_ip(self):
@@ -130,7 +115,6 @@ class Handler(BaseHTTPRequestHandler):
             sessions.pop(m.group(1), None)
         return None
 
-    # ------------------------------------------------------------- routing
     def do_GET(self):
         self.dispatch("GET")
 
@@ -238,7 +222,6 @@ class Handler(BaseHTTPRequestHandler):
 
         return self.error(404, "no such endpoint")
 
-    # ------------------------------------------------------------- handlers
     def login(self):
         ip = self.client_ip()
         try:
@@ -249,7 +232,7 @@ class Handler(BaseHTTPRequestHandler):
         if not verify_password(user, password):
             safe_user = re.sub(r"[^A-Za-z0-9_.-]", "?", user) or "-"
             audit(f"AUTH_FAIL user={safe_user} src={ip}")
-            time.sleep(1)   # slow down online guessing; fail2ban handles the rest
+            time.sleep(1)
             return self.error(401, "invalid username or password")
         token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         with sessions_lock:

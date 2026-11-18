@@ -1,19 +1,3 @@
-"""MiniCloud scheduler: decide which compute node a new instance lands on.
-
-Placement works like OpenStack Nova's FilterScheduler, in two stages:
-
-1. Filter: drop every node that cannot host the instance (not enough
-   unallocated RAM, vCPU overcommit exceeded, too little disk, CPU saturated,
-   unreachable or too slow).
-2. Weigh: score the surviving nodes on three metrics, each normalised to 0..1:
-     cpu     = 1 - cpu_util/100                     (idle CPU)
-     ram     = unallocated RAM after placement / RAM capacity
-     latency = 1 - rtt / max_latency_ms             (controller -> node)
-   score = sum(weight_i * metric_i) / sum(weights)
-   With strategy "pack" the cpu and ram metrics are inverted, so the fullest
-   node that still passes the filters wins.
-"""
-
 import configparser
 import json
 import logging
@@ -59,8 +43,6 @@ def get_logger(cfg):
     return log
 
 
-# ---------------------------------------------------------------- metrics
-
 def ssh(node, command, timeout):
     return subprocess.run(["ssh", "-o", "BatchMode=yes", node, command],
                           capture_output=True, text=True, timeout=timeout)
@@ -94,14 +76,11 @@ def collect_all(nodes, cfg):
         return list(pool.map(lambda n: collect_node(n, cfg), nodes))
 
 
-# ----------------------------------------------------------------- filters
-
 def ram_capacity_mb(m, f):
     return m["mem_total_mb"] * f.getfloat("ram_allocation_ratio") - f.getint("reserved_host_ram_mb")
 
 
 def filter_node(m, flavor, cfg):
-    """Return None if the node can host the flavor, else the rejection reason."""
     f = cfg["filters"]
     if "error" in m:
         return f"ComputeFilter: node unreachable ({m['error']})"
@@ -131,10 +110,7 @@ def filter_node(m, flavor, cfg):
     return None
 
 
-# ----------------------------------------------------------------- weights
-
 def weigh_node(m, flavor, cfg, strategy):
-    """Return (score, {metric: weighted contribution}) for a node that passed the filters."""
     f, w = cfg["filters"], cfg["weights"]
     capacity = ram_capacity_mb(m, f)
     norm = {
@@ -148,8 +124,6 @@ def weigh_node(m, flavor, cfg, strategy):
     parts = {k: w.getfloat(k) * v / total_weight for k, v in norm.items()}
     return sum(parts.values()), parts
 
-
-# --------------------------------------------------------------- decision
 
 def vcpu_cap(m, cfg):
     return m["cpus"] * cfg["filters"].getfloat("cpu_allocation_ratio")
@@ -166,8 +140,6 @@ def describe(m, cfg):
 
 
 def schedule(name, flavor_name, flavor, nodes, cfg, strategy=None):
-    """Pick a compute node for the instance. Logs every step and returns the
-    decision record (decision["chosen"] is the node); raises NoValidHost."""
     strategy = strategy or cfg["scheduler"]["strategy"]
     log = get_logger(cfg)
     req = "req-" + uuid.uuid4().hex[:6]
@@ -194,7 +166,6 @@ def schedule(name, flavor_name, flavor, nodes, cfg, strategy=None):
             candidates.append(entry)
         report.append(entry)
 
-    # Highest score wins; ties go to the node with fewer guests, then by name
     candidates.sort(key=lambda e: (-e["score"], e["metrics"]["guests"], e["node"]))
     decision = {"request": req, "instance": name, "flavor": flavor_name,
                 "strategy": strategy, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),

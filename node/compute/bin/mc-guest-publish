@@ -1,22 +1,11 @@
 #!/usr/bin/env python3
-"""Publish a guest port on this compute node's management IP.
-
-  mc-guest-publish add <public-port> <instance> <guest-port>
-  mc-guest-publish remove <public-port>
-  mc-guest-publish remove-instance <instance>
-  mc-guest-publish sync          re-apply the firewall set from the rules file
-
-Rules live in /var/lib/minicloud/published.json, which mc-portproxy relays.
-The nftables set inet minicloud/published opens exactly these ports, and only
-to the operator host (whose relay faces the LAN).
-"""
-
 import json
 import os
 import re
 import subprocess
 import sys
 
+USAGE = "usage: mc-guest-publish {add|remove|remove-instance|sync} ..."
 RULES = "/var/lib/minicloud/published.json"
 
 
@@ -76,7 +65,7 @@ def main():
     elif a == ["sync"]:
         sync(rules)
         out({"ok": True, "ports": sorted(rules, key=int)})
-    sys.exit(__doc__)
+    sys.exit(USAGE)
 
 
 if __name__ == "__main__":

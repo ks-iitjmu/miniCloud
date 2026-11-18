@@ -1,6 +1,3 @@
-/* MiniCloud console — AWS-console-inspired look. Colours are tokens so the
-   dark theme swaps them in one place. Chart series colours follow a validated
-   categorical order (blue, orange, aqua); status colours are reserved for health. */
 :root {
   color-scheme: light;
   --page: #f2f3f3;
@@ -22,9 +19,9 @@
   --row-hover: #f2f8fd;
   --row-selected: #f1faff;
   --track: #eaeded;
-  --series-1: #2a78d6;   /* cpu     */
-  --series-2: #eb6834;   /* ram     */
-  --series-3: #1baf7a;   /* latency */
+  --series-1: #2a78d6;   
+  --series-2: #eb6834;   
+  --series-3: #1baf7a;   
   --good: #0ca30c;
   --warning: #fab219;
   --serious: #ec835a;
@@ -72,7 +69,6 @@ h1 { font-size: 24px; font-weight: 700; margin: 0; }
 h2 { font-size: 18px; font-weight: 700; margin: 0; }
 h3 { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
 
-/* ---------- top bar ---------- */
 .topbar {
   position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 20;
   display: flex; align-items: center; gap: 16px; padding: 0 16px;
@@ -87,7 +83,6 @@ h3 { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
 .topbar button.link { background: none; border: 0; color: #fff; cursor: pointer; font: inherit; }
 .topbar button.link:hover { color: var(--accent); }
 
-/* ---------- layout ---------- */
 .sidebar {
   position: fixed; top: 44px; bottom: 0; left: 0; width: 230px; overflow-y: auto;
   background: var(--sidebar); border-right: 1px solid var(--border); padding: 12px 0 24px;
@@ -103,7 +98,6 @@ main { margin: 44px 0 0 230px; padding: 20px 28px 48px; max-width: 1400px; }
 .page-head .grow { flex: 1; }
 .subtitle { color: var(--text-2); margin: 4px 0 0; }
 
-/* ---------- panels ---------- */
 .panel { background: var(--panel); border: 1px solid var(--border-soft); border-radius: 8px;
   box-shadow: 0 1px 1px rgba(0,28,36,.15); margin-bottom: 20px; }
 .panel-head { display: flex; align-items: center; gap: 10px; padding: 14px 20px;
@@ -117,7 +111,6 @@ main { margin: 44px 0 0 230px; padding: 20px 28px 48px; max-width: 1400px; }
 .launch-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .sticky { position: sticky; top: 64px; }
 
-/* ---------- stat tiles ---------- */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; }
 .tile { padding: 14px 20px; border-right: 1px solid var(--border-soft); }
 .tile:last-child { border-right: 0; }
@@ -126,7 +119,6 @@ main { margin: 44px 0 0 230px; padding: 20px 28px 48px; max-width: 1400px; }
 .tile .value small { font-size: 14px; color: var(--text-3); }
 .tile .hint { font-size: 12px; color: var(--text-3); }
 
-/* ---------- buttons & inputs ---------- */
 .btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 700;
   padding: 5px 18px; border-radius: 20px; border: 2px solid var(--text-2); background: var(--panel);
   color: var(--text-2); cursor: pointer; white-space: nowrap; }
@@ -148,7 +140,6 @@ label.field small { display: block; color: var(--text-3); margin-top: 3px; }
 .field-row { display: flex; gap: 16px; flex-wrap: wrap; }
 .field-row > * { flex: 1; min-width: 200px; }
 
-/* ---------- dropdown ---------- */
 .dropdown { position: relative; }
 .dropdown-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; min-width: 190px;
   background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
@@ -158,7 +149,6 @@ label.field small { display: block; color: var(--text-3); margin-top: 3px; }
 .dropdown-menu button:hover { background: var(--row-hover); }
 .dropdown-menu button.danger { color: var(--critical-text); }
 
-/* ---------- tables ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 700; color: var(--text-2); background: var(--panel-head);
@@ -170,7 +160,6 @@ tbody tr.clickable { cursor: pointer; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .empty { padding: 28px; text-align: center; color: var(--text-3); }
 
-/* ---------- status ---------- */
 .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); }
 .status.good::before { background: var(--good); }
@@ -185,7 +174,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .badge.good { border-color: var(--good); color: var(--good-text); }
 .badge.warning { border-color: var(--warning); }
 
-/* ---------- meters & score bars ---------- */
 .meter { margin: 8px 0; }
 .meter .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
 .meter .row b { color: var(--text); font-weight: 600; }
@@ -205,13 +193,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .legend i.ram { background: var(--series-2); }
 .legend i.latency { background: var(--series-3); }
 
-/* ---------- node cards ---------- */
 .node-card .panel-body { padding-top: 10px; }
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: 13px; }
 .kv dt { color: var(--text-3); }
 .kv dd { margin: 0; }
 
-/* ---------- flavor cards (instance types) ---------- */
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .choice { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; background: var(--panel); }
 .choice:hover { border-color: var(--link); }
@@ -220,7 +206,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .choice .spec { font-size: 12px; color: var(--text-2); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 
-/* ---------- alerts & toast ---------- */
 .alert { border: 1px solid var(--info-border); border-left-width: 4px; background: var(--info-bg);
   padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
 .alert.error { border-color: var(--critical); background: var(--error-bg); }
@@ -228,7 +213,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 #toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; flex-direction: column; gap: 8px; }
 #toast .alert { margin: 0; min-width: 300px; max-width: 460px; box-shadow: 0 4px 20px rgba(0,7,22,.2); }
 
-/* ---------- tabs, chips, console ---------- */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 20px; }
 .tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px;
   font: inherit; font-weight: 700; color: var(--text-2); cursor: pointer; }
@@ -247,7 +231,6 @@ pre.console { background: #0f1b2a; color: #d1d5db; padding: 14px; border-radius:
 .right { text-align: right; }
 .mt { margin-top: 12px; }
 
-/* ---------- login ---------- */
 .login { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 24px 16px; background: linear-gradient(180deg, var(--topbar) 0 220px, var(--page) 220px); }
 .login .brand { font-size: 22px; margin-bottom: 20px; }

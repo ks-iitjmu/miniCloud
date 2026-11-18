@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Upload a folder from this laptop as a website instance's content.
-#   host/site-upload.sh <instance> <folder>
-# Replaces everything in the guest's /var/www/html. The archive travels
-# laptop -> compute node -> guest over SSH with pinned host keys at each hop.
 source "$(dirname "$0")/../lib/common.sh"
 [[ $# -eq 2 ]] || die "usage: $0 <instance> <folder>"
 name=$1 dir=$2

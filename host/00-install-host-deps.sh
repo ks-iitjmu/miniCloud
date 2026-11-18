@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Phase 0: install the hypervisor stack on the physical host (needs sudo once).
 source "$(dirname "$0")/../lib/common.sh"
 
 log "Checking hardware virtualisation"

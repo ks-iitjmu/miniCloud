@@ -1,5 +1,3 @@
-# MiniCloud audit rules: record every write or attribute change to
-# security-critical files. Search with: ausearch -k <key>
 -w /etc/passwd  -p wa -k mc-identity
 -w /etc/shadow  -p wa -k mc-identity
 -w /etc/group   -p wa -k mc-identity

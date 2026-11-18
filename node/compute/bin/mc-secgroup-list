@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Print every MiniCloud security group and the inbound traffic it allows.
 set -euo pipefail
 export LIBVIRT_DEFAULT_URI=qemu:///system
 

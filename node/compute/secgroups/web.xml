@@ -1,4 +1,3 @@
-<!-- Security group "web": like default, plus inbound HTTP/HTTPS. -->
 <filter name='mc-sg-web' chain='root'>
   <filterref filter='clean-traffic'/>
   <rule action='accept' direction='out' priority='100'><udp srcportstart='68' dstportstart='67'/></rule>

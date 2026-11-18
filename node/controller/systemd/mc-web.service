@@ -8,7 +8,6 @@ User=cloudadmin
 ExecStart=/usr/bin/python3 /opt/minicloud/controller/web/server.py
 Restart=on-failure
 RestartSec=2
-# Read-only OS and home; it only writes /var/lib/minicloud and /var/log/minicloud
 ProtectSystem=full
 ProtectHome=read-only
 PrivateTmp=yes

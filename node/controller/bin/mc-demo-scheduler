@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Scripted scheduler demonstration. Every scenario prints the scheduler's own
-# log lines; the whole transcript is saved under /var/log/minicloud/.
-#   1. spread    — idle cluster, instances alternate between nodes
-#   2. cpu-aware — compute1 at ~70% CPU, new instances go to compute2
-#   3. filter    — compute1 saturated (100%), it is rejected outright
-#   4. pack      — strategy=pack consolidates onto the fuller node
-#   5. capacity  — an instance larger than any node gets "no valid host"
 set -uo pipefail
 
 OUT=/var/log/minicloud/demo-scheduler-$(date +%Y%m%d-%H%M%S).log

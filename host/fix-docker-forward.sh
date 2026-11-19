@@ -13,4 +13,6 @@ fi
 add_rule() { sudo iptables -C DOCKER-USER "$@" 2>/dev/null || sudo iptables -I DOCKER-USER "$@"; }
 add_rule -i "$MGMT_BRIDGE" -j ACCEPT
 add_rule -o "$MGMT_BRIDGE" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
-ok "DOCKER-USER allows forwarding for $MGMT_BRIDGE"
+add_rule -i "$TENANT_BRIDGE" -j ACCEPT
+add_rule -o "$TENANT_BRIDGE" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+ok "DOCKER-USER allows forwarding for $MGMT_BRIDGE and $TENANT_BRIDGE"

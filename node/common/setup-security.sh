@@ -51,6 +51,7 @@ table inet minicloud {
     meta l4proto ipv6-icmp accept
     iifname "$TENANT_BRIDGE" udp dport { 53, 67 } accept
     iifname "$TENANT_BRIDGE" tcp dport 53 accept
+    ip saddr ${TENANT_PREFIX}.1 iifname "$TENANT_BRIDGE" accept
     iifname "$TENANT_BRIDGE" limit rate 30/minute log prefix "MC-GUEST-TO-HOST: " level warn
     iifname "$TENANT_BRIDGE" drop
     ip saddr $MGMT_SUBNET icmp type echo-request limit rate 20/second accept

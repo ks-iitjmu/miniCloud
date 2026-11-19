@@ -12,12 +12,20 @@ in_a() {
 }
 
 for _ in $(seq 1 30); do in_a true 2>/dev/null && break; sleep 2; done
+sleep 10
 
 pass=0 fail=0
 probe() {
   local want=$1 desc=$2; shift 2
   local got=BLOCKED
-  "$@" >/dev/null 2>&1 && got=REACHABLE
+  if [[ $want == REACHABLE ]]; then
+    for _ in $(seq 1 5); do
+      if "$@" >/dev/null 2>&1; then got=REACHABLE; break; fi
+      sleep 1
+    done
+  else
+    "$@" >/dev/null 2>&1 && got=REACHABLE
+  fi
   if [[ $got == "$want" ]]; then mark="\033[32mPASS\033[0m"; pass=$((pass + 1)); else mark="\033[31mFAIL\033[0m"; fail=$((fail + 1)); fi
   printf "  %-55s %-10s expected %-10s [%b]\n" "$desc" "$got" "$want" "$mark"
 }

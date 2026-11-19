@@ -37,7 +37,7 @@ for g in "sec-a default" "sec-b default" "sec-c locked"; do
   set -- $g
   on controller "mc delete $1 >/dev/null 2>&1; mc launch $1 --flavor tiny --secgroup $2 --host compute1 2>&1 | grep -E 'LAUNCHED|ERROR'"
 done
-ips=$(on controller "mc list | awk '/^sec-/{print \$5}' | paste -sd' '")
+ips=$(on controller "mc list | awk '/^sec-/{print \$6}' | paste -sd' '")
 step "mc-isolation-test $ips   (on compute1, the guests' gateway)"
 on compute1 "mc-isolation-test $ips"
 pause
